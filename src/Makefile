@@ -4,11 +4,14 @@ LDFLAGS =
 
 all: reversi
 
-reversi: reversi.o
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o reversi reversi.o $(LDFLAGS)
+reversi: reversi.o board.o
+	$(CC) $(CFLAGS) $(CPPFLAGS) -o reversi reversi.o board.o $(LDFLAGS)
 
-reversi.o: reversi.c reversi.h
+reversi.o: reversi.c reversi.h ../include/board.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o reversi.o reversi.c
+
+board.o: board.c ../include/board.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o board.o board.c
 
 clean:
 	@rm -f *.o reversi
