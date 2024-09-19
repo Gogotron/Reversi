@@ -1,11 +1,12 @@
 #include "reversi.h"
 
-#include <err.h>
-#include <getopt.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+
+#include <err.h>
+#include <getopt.h>
 
 
 bool contest_mode = false;
@@ -22,11 +23,6 @@ int main (int argc, char* argv[]) {
   int optc;
   char* opts = "s:b:w:cvVh";
 
-  size_t board_size = 4 * 2;
-  int black_tactic = 0;
-  int white_tactic = 0;
-  
-
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
     { "black-ai", required_argument, NULL, 'b' },
@@ -36,6 +32,11 @@ int main (int argc, char* argv[]) {
     { "version",  no_argument,       NULL, 'V' },
     { "help",     no_argument,       NULL, 'h' },
   };
+
+  size_t board_size = 4 * 2;
+  int black_tactic = 0;
+  int white_tactic = 0;
+
 
   while ( (optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
