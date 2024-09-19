@@ -71,3 +71,26 @@ board_t* board_copy (const board_t* board) {
 
   return new_board;
 }
+
+size_t board_size (const board_t* board) {
+  return board->size;
+}
+
+disc_t board_player (const board_t* board) {
+  return board->player;
+}
+
+void board_set_player (board_t* board, const disc_t player) {
+  board->player = player;
+}
+
+disc_t board_get (const board_t* board, const size_t row, const size_t column) {
+  if (row >= board->size || column >= board->size)
+    return EMPTY_DISC;
+  return board->board[row][column];
+}
+
+void board_set (board_t* board, const disc_t disc, const size_t row, const size_t column) {
+  if (row < board->size && column < board->size)
+    board->board[row][column] = disc;
+}

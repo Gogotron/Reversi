@@ -40,4 +40,10 @@ void board_free (board_t* board);
 /* Initialize all the squares of a new board as a starting game */
 board_t* board_init (const size_t size);
 
+size_t board_size (const board_t* board);
+disc_t board_player (const board_t* board);
+void board_set_player (board_t*, const disc_t player);
+disc_t board_get (const board_t* board, const size_t row, const size_t column);
+void board_set (board_t* board, const disc_t disc, const size_t row, const size_t column);
+
 #endif /* BOARD_H */
