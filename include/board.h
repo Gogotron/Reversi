@@ -2,10 +2,12 @@
 #define BOARD_H
 
 #include <stddef.h>
+#include <stdio.h>
 
 /* Min/Max width board */
 #define MIN_BOARD_SIZE 2
-#define MAX_BOARD_SIZE 2
+#define MAX_BOARD_SIZE 10
+#define DEFAULT_BOARD_SIZE 8
 
 /* Board discs */
 typedef enum {
@@ -40,10 +42,25 @@ void board_free (board_t* board);
 /* Initialize all the squares of a new board as a starting game */
 board_t* board_init (const size_t size);
 
+/* Returns the size of the board */
 size_t board_size (const board_t* board);
+
+/* Return's whichever player's turn it is */
 disc_t board_player (const board_t* board);
+
+/* Sets whose turn it is */
 void board_set_player (board_t*, const disc_t player);
+
+/* Returns the disc at the requested location on the board */
 disc_t board_get (const board_t* board, const size_t row, const size_t column);
+
+/* Places a disc on the desired location on the board */
 void board_set (board_t* board, const disc_t disc, const size_t row, const size_t column);
+
+/* Returns the score of the game */
+score_t board_score (const board_t* board);
+
+/* Prints the current state of the game */
+int board_print (const board_t* board, FILE* fd);
 
 #endif /* BOARD_H */

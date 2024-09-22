@@ -1,3 +1,4 @@
+#include "board.h"
 #include "reversi.h"
 
 #include <stdbool.h>
@@ -33,7 +34,7 @@ int main (int argc, char* argv[]) {
     { "help",     no_argument,       NULL, 'h' },
   };
 
-  size_t board_size = 4 * 2;
+  size_t board_size = DEFAULT_BOARD_SIZE;
   int black_tactic = 0;
   int white_tactic = 0;
 
@@ -42,7 +43,7 @@ int main (int argc, char* argv[]) {
     switch (optc) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
-        if (board_size < 2 || board_size > 10)
+        if (board_size < MIN_BOARD_SIZE || board_size > MAX_BOARD_SIZE)
           unrecognized_option();
         break;
       case 'b': /* black AI */
@@ -90,6 +91,13 @@ int main (int argc, char* argv[]) {
       err (EXIT_FAILURE, "%s", pathname);
     }
   }
+
+  board_t* board = board_init (board_size);
+  if (board == NULL) err (EXIT_FAILURE, "out of memory");
+
+  board_print (board, stdout);
+
+  board_free (board);
 
   return EXIT_SUCCESS;
 }
