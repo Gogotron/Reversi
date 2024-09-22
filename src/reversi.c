@@ -10,11 +10,11 @@
 #include <getopt.h>
 
 
-bool contest_mode = false;
-bool verbose = false;
+static bool contest_mode = false;
+static bool verbose = false;
 
 
-void unrecognized_option (void) {
+static void usage (void) {
   fputs ("Try `reversi --help' for more information.\n", stdout);
   exit (EXIT_SUCCESS);
 }
@@ -44,17 +44,17 @@ int main (int argc, char* argv[]) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
         if (board_size < MIN_BOARD_SIZE || board_size > MAX_BOARD_SIZE)
-          unrecognized_option();
+          usage ();
         break;
       case 'b': /* black AI */
         black_tactic = atoi (optarg);
         if (black_tactic < 0 || black_tactic > 2)
-          unrecognized_option();
+          usage ();
         break;
       case 'w': /* white AI */
         white_tactic = atoi (optarg);
         if (white_tactic < 0 || white_tactic > 2)
-          unrecognized_option();
+          usage ();
         break;
       case 'c': /* contest */
         contest_mode = true;
@@ -68,20 +68,22 @@ int main (int argc, char* argv[]) {
                 VERSION, SUBVERSION, REVISION);
         exit (EXIT_SUCCESS);
       case 'h': /* help*/
-        fputs ("Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
-                "Play a reversi game with human or program players.\n"
-                "  -s, --size SIZE        board size (min=1, max=5 (default=4))\n"
-                "  -b[N], --black-ai[=N]  set tactic of black player (default: 0)\n"
-                "  -w[N], --white-ai[=N]  set tactic of white player (default: 0)\n"
-                "  -c, --contest          enable 'contest' mode\n"
-                "  -v, --verbose          verbose output\n"
-                "  -V, --version          display version and exit\n"
-                "  -h, --help             display this help and exit\n"
-                "\n"
-                "Tactics list: human (0), random (1), minimax (2)\n", stdout);
+        fputs (
+          "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
+          "Play a reversi game with human or program players.\n"
+          "  -s, --size SIZE        board size (min=1, max=5 (default=4))\n"
+          "  -b[N], --black-ai[=N]  set tactic of black player (default: 0)\n"
+          "  -w[N], --white-ai[=N]  set tactic of white player (default: 0)\n"
+          "  -c, --contest          enable 'contest' mode\n"
+          "  -v, --verbose          verbose output\n"
+          "  -V, --version          display version and exit\n"
+          "  -h, --help             display this help and exit\n"
+          "\n"
+          "Tactics list: human (0), random (1), minimax (2)\n",
+          stdout);
         exit (EXIT_SUCCESS);
       default:
-        unrecognized_option();
+        usage ();
     }
   }
 
