@@ -1,7 +1,10 @@
 #include "board.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include <err.h>
 
 
 /* Internal board_t structure (hiden from the outside) */
@@ -10,6 +13,13 @@ struct board_t {
   disc_t player;
   disc_t** board;
 };
+
+static board_t* file_parser (const char* filename);
+static void parser_error (FILE* fd, const char* errmsg);
+static char read_character (FILE* fd);
+static char read_comment (FILE* fd);
+static disc_t read_player (FILE* fd);
+static board_t* read_first_row (FILE* fd, const disc_t player);
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
@@ -46,6 +56,7 @@ void board_free (board_t* board) {
   free (board);
 }
 
+
 board_t* board_init (const size_t size) {
   board_t* board = board_alloc (size, BLACK_DISC);
   if (board == NULL) return NULL;
@@ -62,6 +73,7 @@ board_t* board_init (const size_t size) {
   return board;
 }
 
+
 board_t* board_copy (const board_t* board) {
   board_t* new_board = board_alloc (board->size, board->player);
   if (new_board == NULL) return NULL;
@@ -73,17 +85,21 @@ board_t* board_copy (const board_t* board) {
   return new_board;
 }
 
+
 size_t board_size (const board_t* board) {
   return board->size;
 }
+
 
 disc_t board_player (const board_t* board) {
   return board->player;
 }
 
+
 void board_set_player (board_t* board, const disc_t player) {
   board->player = player;
 }
+
 
 disc_t board_get (const board_t* board, const size_t row, const size_t column) {
   if (row >= board->size || column >= board->size)
@@ -91,10 +107,12 @@ disc_t board_get (const board_t* board, const size_t row, const size_t column) {
   return board->board[row][column];
 }
 
+
 void board_set (board_t* board, const disc_t disc, const size_t row, const size_t column) {
   if (row < board->size && column < board->size)
     board->board[row][column] = disc;
 }
+
 
 score_t board_score (const board_t* board) {
   score_t score = { 0, 0 };
@@ -111,6 +129,7 @@ score_t board_score (const board_t* board) {
       }
   return score;
 }
+
 
 int board_print (const board_t* board, FILE* fd) {
   int ret_val;
@@ -144,4 +163,114 @@ int board_print (const board_t* board, FILE* fd) {
   chars_printed += ret_val;
 
   return chars_printed;
+}
+
+
+board_t* file_parser (const char* filename) {
+  FILE* fd  = fopen (filename, "r");
+
+  disc_t player = read_player (fd);
+  board_t* board = read_first_row (fd, player);
+  size_t size = board->size;
+
+  for (size_t i = 1; i < size; i++) {
+    //read_row (fd, board, i);
+  }
+
+  fclose (fd);
+  return board;
+}
+
+
+static void parser_error (FILE* fd, const char* errmsg) {
+  fclose (fd);
+  fprintf (stderr, "error: %s\n", errmsg);
+  exit (EXIT_FAILURE);
+}
+
+
+static char read_character (FILE* fd) {
+  char ch;
+  while (true) {
+    ch = fgetc (fd);
+    switch (ch) {
+      case '#':
+        return read_comment (fd);
+      case ' ':
+      case '\t':
+        break;
+      default:
+        return ch;
+    }
+  }
+}
+
+
+static char read_comment (FILE* fd) {
+  char ch;
+  do {
+    ch = fgetc (fd);
+  } while (ch != '\n' && ch != EOF);
+  return ch;
+}
+
+
+static disc_t read_player (FILE* fd) {
+  char ch;
+  do {
+    ch = read_character (fd);
+  } while (ch == '\n');
+  if (ch ==  EOF) {
+    parser_error (fd, "player is missing");
+  }
+
+  if (ch != BLACK_DISC && ch != WHITE_DISC) {
+    parser_error (fd, "player is incorrect");
+  }
+  return ch;
+}
+
+
+static board_t* read_first_row (FILE* fd, const disc_t player) {
+  char ch;
+  size_t size;
+  disc_t row[MAX_BOARD_SIZE];
+
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+    if (ch == EOF)
+      parser_error (fd, "board is missing");
+  } while (ch == '\n');
+
+  for (size = 0; size < MAX_BOARD_SIZE; size++) {
+    switch (ch) {
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        row[size] = ch;
+        break;
+      case '\n':
+        goto line_end;
+      default:
+        fprintf(stdout, "'%c'\n", ch);
+        parser_error (fd, "wrong character");
+    }
+    ch = read_character (fd);
+    if (ch == EOF)
+      parser_error (fd, "board only has 1 row");
+  }
+  fprintf(stdout, "%lu\n",size);
+  if (ch != '\n')
+    parser_error (fd, "1st row has too many columns");
+  line_end:
+  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE) {
+    parser_error (fd, "invalid number of rows");
+  }
+
+  board_t* board = board_alloc (size, player);
+  for (size_t i = 0; i < size; i++) {
+    board->board[0][i] = row[i];
+  }
+
+  return board;
 }
