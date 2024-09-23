@@ -21,7 +21,7 @@ static void usage (void) {
 
 int main (int argc, char* argv[]) {
   int optc;
-  char* opts = "s:b:w:cvVh";
+  const char* opts = "s:b:w:cvVh";
 
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
@@ -33,7 +33,7 @@ int main (int argc, char* argv[]) {
     { "help",     no_argument,       NULL, 'h' },
   };
 
-  size_t board_size = 4 * 2;
+  size_t board_size = 8;
   int black_tactic = 0;
   int white_tactic = 0;
 
@@ -42,16 +42,21 @@ int main (int argc, char* argv[]) {
     switch (optc) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
+        /* "Magic numbers" 2 and 10 become macros in the next homework */
         if (board_size < 2 || board_size > 10)
           usage ();
         break;
       case 'b': /* black AI */
         black_tactic = atoi (optarg);
+        /* This if statement will likely become more expressive in a future
+         * homework, with no "magic numbers" 0 and 2 */
         if (black_tactic < 0 || black_tactic > 2)
           usage ();
         break;
       case 'w': /* white AI */
         white_tactic = atoi (optarg);
+        /* This if statement will likely become more expressive in a future
+         * homework, with no "magic numbers" 0 and 2 */
         if (white_tactic < 0 || white_tactic > 2)
           usage ();
         break;
