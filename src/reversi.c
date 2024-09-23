@@ -22,7 +22,7 @@ static void usage (void) {
 
 int main (int argc, char* argv[]) {
   int optc;
-  char* opts = "s:b:w:cvVh";
+  const char* opts = "s:b:w:cvVh";
 
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
