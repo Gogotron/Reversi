@@ -15,7 +15,7 @@ struct board_t {
 };
 
 static board_t* file_parser (const char* filename);
-static void parser_error (FILE* fd, const char* errmsg);
+static void parser_error (FILE* fd, board_t* board, const char* errmsg);
 static char read_character (FILE* fd);
 static char discard_comment (FILE* fd);
 static disc_t read_player (FILE* fd);
@@ -51,6 +51,7 @@ board_t* board_alloc (const size_t size, const disc_t player) {
 
 
 void board_free (board_t* board) {
+  if (board == NULL) return;
   for (size_t i = 0; i < board->size; i++)
     free (board->board[i]);
   free (board->board);
@@ -169,9 +170,13 @@ int board_print (const board_t* board, FILE* fd) {
 
 static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
+  if (fd == NULL)
+    parser_error (NULL, NULL, "could not open file");
 
   disc_t player = read_player (fd);
   board_t* board = read_first_row (fd, player);
+  if (board == NULL)
+    parser_error (fd, NULL, "out of memory");
   size_t size = board->size;
 
   for (size_t i = 1; i < size; i++)
@@ -182,8 +187,9 @@ static board_t* file_parser (const char* filename) {
 }
 
 
-static void parser_error (FILE* fd, const char* errmsg) {
+static void parser_error (FILE* fd, board_t* board, const char* errmsg) {
   fclose (fd);
+  board_free (board);
   fprintf (stderr, "error: %s\n", errmsg);
   exit (EXIT_FAILURE);
 }
@@ -221,10 +227,10 @@ static disc_t read_player (FILE* fd) {
     ch = read_character (fd);
   } while (ch == '\n');
   if (ch ==  EOF)
-    parser_error (fd, "player is missing");
+    parser_error (fd, NULL, "player is missing");
 
   if (ch != BLACK_DISC && ch != WHITE_DISC)
-    parser_error (fd, "player is incorrect");
+    parser_error (fd, NULL, "player is incorrect");
   return ch;
 }
 
@@ -238,7 +244,7 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
     ch = read_character (fd);
   } while (ch == '\n');
   if (ch == EOF)
-    parser_error (fd, "board is missing");
+    parser_error (fd, NULL, "board is missing");
 
   for (size = 0; size < MAX_BOARD_SIZE; size++) {
     switch (ch) {
@@ -250,20 +256,20 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
       case '\n':
         goto line_end;
       default:
-        fprintf(stdout, "'%c'\n", ch);
-        parser_error (fd, "wrong character");
+        parser_error (fd, NULL, "wrong character");
     }
     ch = read_character (fd);
     if (ch == EOF)
-      parser_error (fd, "board only has 1 row");
+      parser_error (fd, NULL, "board only has 1 row");
   }
   if (ch != '\n')
-    parser_error (fd, "1st row has too many columns");
+    parser_error (fd, NULL, "1st row has too many columns");
   line_end:
   if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
-    parser_error (fd, "invalid number of rows");
+    parser_error (fd, NULL, "invalid number of rows");
 
   board_t* board = board_alloc (size, player);
+  if (board == NULL) return NULL;
   for (size_t i = 0; i < size; i++)
     board->board[0][i] = row[i];
 
@@ -277,10 +283,9 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
     switch (ch) {
       case EOF:
       case '\n':
-        free(board);
         if (i == 0)
-          parser_error(fd, "not enough rows");
-        parser_error(fd, "row is too short");
+          parser_error (fd, board, "not enough rows");
+        parser_error (fd, board, "row is too short");
         /* FALLTHROUGH */ /* This is only here so the compiler doesn't worry,
                              since parser_error doesn't return. */
       case BLACK_DISC:
@@ -289,13 +294,10 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
         board->board[row][i] = ch;
         break;
       default:
-        free(board);
-        parser_error(fd, "invalid character");
+        parser_error (fd, board, "invalid character");
     }
   }
   char ch = read_character (fd);
-  if ( ch != '\n' && ch != EOF) {
-    free(board);
-    parser_error(fd, "row is too long");
-  }
+  if ( ch != '\n' && ch != EOF)
+    parser_error (fd, board, "row is too long");
 }
