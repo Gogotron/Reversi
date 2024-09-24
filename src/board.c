@@ -17,9 +17,10 @@ struct board_t {
 static board_t* file_parser (const char* filename);
 static void parser_error (FILE* fd, const char* errmsg);
 static char read_character (FILE* fd);
-static char read_comment (FILE* fd);
+static char discard_comment (FILE* fd);
 static disc_t read_player (FILE* fd);
 static board_t* read_first_row (FILE* fd, const disc_t player);
+static void read_row (FILE* fd, board_t* board, const size_t row);
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
@@ -166,16 +167,15 @@ int board_print (const board_t* board, FILE* fd) {
 }
 
 
-board_t* file_parser (const char* filename) {
+static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
 
   disc_t player = read_player (fd);
   board_t* board = read_first_row (fd, player);
   size_t size = board->size;
 
-  for (size_t i = 1; i < size; i++) {
-    //read_row (fd, board, i);
-  }
+  for (size_t i = 1; i < size; i++)
+    read_row (fd, board, i);
 
   fclose (fd);
   return board;
@@ -195,7 +195,7 @@ static char read_character (FILE* fd) {
     ch = fgetc (fd);
     switch (ch) {
       case '#':
-        return read_comment (fd);
+        return discard_comment (fd);
       case ' ':
       case '\t':
         break;
@@ -206,7 +206,7 @@ static char read_character (FILE* fd) {
 }
 
 
-static char read_comment (FILE* fd) {
+static char discard_comment (FILE* fd) {
   char ch;
   do {
     ch = fgetc (fd);
@@ -217,16 +217,14 @@ static char read_comment (FILE* fd) {
 
 static disc_t read_player (FILE* fd) {
   char ch;
-  do {
+  do { /* Ignore all empty lines */
     ch = read_character (fd);
   } while (ch == '\n');
-  if (ch ==  EOF) {
+  if (ch ==  EOF)
     parser_error (fd, "player is missing");
-  }
 
-  if (ch != BLACK_DISC && ch != WHITE_DISC) {
+  if (ch != BLACK_DISC && ch != WHITE_DISC)
     parser_error (fd, "player is incorrect");
-  }
   return ch;
 }
 
@@ -238,9 +236,9 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
 
   do { /* Ignore all empty lines */
     ch = read_character (fd);
-    if (ch == EOF)
-      parser_error (fd, "board is missing");
   } while (ch == '\n');
+  if (ch == EOF)
+    parser_error (fd, "board is missing");
 
   for (size = 0; size < MAX_BOARD_SIZE; size++) {
     switch (ch) {
@@ -259,18 +257,45 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
     if (ch == EOF)
       parser_error (fd, "board only has 1 row");
   }
-  fprintf(stdout, "%lu\n",size);
   if (ch != '\n')
     parser_error (fd, "1st row has too many columns");
   line_end:
-  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE) {
+  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
     parser_error (fd, "invalid number of rows");
-  }
 
   board_t* board = board_alloc (size, player);
-  for (size_t i = 0; i < size; i++) {
+  for (size_t i = 0; i < size; i++)
     board->board[0][i] = row[i];
-  }
 
   return board;
+}
+
+
+static void read_row (FILE* fd, board_t* board, const size_t row) {
+  for (size_t i = 0; i < board->size; i++) {
+    char ch = read_character (fd);
+    switch (ch) {
+      case EOF:
+      case '\n':
+        free(board);
+        if (i == 0)
+          parser_error(fd, "not enough rows");
+        parser_error(fd, "row is too short");
+        /* FALLTHROUGH */ /* This is only here so the compiler doesn't worry,
+                             since parser_error doesn't return. */
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        board->board[row][i] = ch;
+        break;
+      default:
+        free(board);
+        parser_error(fd, "invalid character");
+    }
+  }
+  char ch = read_character (fd);
+  if ( ch != '\n' && ch != EOF) {
+    free(board);
+    parser_error(fd, "row is too long");
+  }
 }
