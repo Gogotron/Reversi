@@ -40,7 +40,7 @@ int main (int argc, char* argv[]) {
   int white_tactic = 0;
 
 
-  while ( (optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
+  while ((optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
@@ -72,7 +72,7 @@ int main (int argc, char* argv[]) {
                 "This software allows to play the reversi game.\n",
                 VERSION, SUBVERSION, REVISION);
         exit (EXIT_SUCCESS);
-      case 'h': /* help*/
+      case 'h': /* help */
         fputs (
           "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
           "Play a reversi game with human or program players.\n"
