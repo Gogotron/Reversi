@@ -182,6 +182,13 @@ static board_t* file_parser (const char* filename) {
   for (size_t i = 1; i < size; i++)
     read_row (fd, board, i);
 
+  char ch;
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+  } while (ch == '\n');
+  if (ch != EOF)
+    parser_error (fd, board, "too many lines");
+
   fclose (fd);
   return board;
 }
@@ -278,16 +285,18 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
 
 
 static void read_row (FILE* fd, board_t* board, const size_t row) {
+  char ch;
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+  } while (ch == '\n');
+
   for (size_t i = 0; i < board->size; i++) {
-    char ch = read_character (fd);
     switch (ch) {
       case EOF:
       case '\n':
-        if (i == 0)
-          parser_error (fd, board, "not enough rows");
-        parser_error (fd, board, "row is too short");
-        /* FALLTHROUGH */ /* This is only here so the compiler doesn't worry,
-                             since parser_error doesn't return. */
+        if (i != 0)
+          parser_error (fd, board, "row is too short");
+        break;
       case BLACK_DISC:
       case WHITE_DISC:
       case EMPTY_DISC:
@@ -296,8 +305,12 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
       default:
         parser_error (fd, board, "invalid character");
     }
+    ch = read_character (fd);
   }
-  char ch = read_character (fd);
   if ( ch != '\n' && ch != EOF)
     parser_error (fd, board, "row is too long");
+}
+
+board_t* board_parse (const char* filename) {
+  return file_parser (filename);
 }
