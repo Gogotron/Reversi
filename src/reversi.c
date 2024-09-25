@@ -32,6 +32,7 @@ int main (int argc, char* argv[]) {
     { "verbose",  no_argument,       NULL, 'v' },
     { "version",  no_argument,       NULL, 'V' },
     { "help",     no_argument,       NULL, 'h' },
+    { NULL,       0,                 NULL,  0  }
   };
 
   size_t board_size = DEFAULT_BOARD_SIZE;
@@ -48,11 +49,15 @@ int main (int argc, char* argv[]) {
         break;
       case 'b': /* black AI */
         black_tactic = atoi (optarg);
+        /* This if statement will likely become more expressive in a future
+         * homework, with no "magic numbers" 0 and 2 */
         if (black_tactic < 0 || black_tactic > 2)
           usage ();
         break;
       case 'w': /* white AI */
         white_tactic = atoi (optarg);
+        /* This if statement will likely become more expressive in a future
+         * homework, with no "magic numbers" 0 and 2 */
         if (white_tactic < 0 || white_tactic > 2)
           usage ();
         break;
