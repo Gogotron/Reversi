@@ -31,6 +31,7 @@ int main (int argc, char* argv[]) {
     { "verbose",  no_argument,       NULL, 'v' },
     { "version",  no_argument,       NULL, 'V' },
     { "help",     no_argument,       NULL, 'h' },
+    { NULL,       0,                 NULL,  0  }
   };
 
   size_t board_size = 8;
