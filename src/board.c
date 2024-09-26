@@ -7,13 +7,6 @@
 #include <err.h>
 
 
-/* Internal board_t structure (hiden from the outside) */
-struct board_t {
-  size_t size;
-  disc_t player;
-  disc_t** board;
-};
-
 static board_t* file_parser (const char* filename);
 static void parser_error (FILE* fd, board_t* board, const char* errmsg);
 static char read_character (FILE* fd);
@@ -21,6 +14,14 @@ static char discard_comment (FILE* fd);
 static disc_t read_player (FILE* fd);
 static board_t* read_first_row (FILE* fd, const disc_t player);
 static void read_row (FILE* fd, board_t* board, const size_t row);
+
+
+/* Internal board_t structure (hiden from the outside) */
+struct board_t {
+  size_t size;
+  disc_t player;
+  disc_t** board;
+};
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
@@ -103,14 +104,16 @@ void board_set_player (board_t* board, const disc_t player) {
 }
 
 
-disc_t board_get (const board_t* board, const size_t row, const size_t column) {
+disc_t board_get (const board_t* board,
+                  const size_t row, const size_t column) {
   if (row >= board->size || column >= board->size)
     return EMPTY_DISC;
   return board->board[row][column];
 }
 
 
-void board_set (board_t* board, const disc_t disc, const size_t row, const size_t column) {
+void board_set (board_t* board, const disc_t disc,
+                const size_t row, const size_t column) {
   if (row < board->size && column < board->size)
     board->board[row][column] = disc;
 }
@@ -310,6 +313,7 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
   if ( ch != '\n' && ch != EOF)
     parser_error (fd, board, "row is too long");
 }
+
 
 board_t* board_parse (const char* filename) {
   return file_parser (filename);
