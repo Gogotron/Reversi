@@ -70,7 +70,7 @@ board_t* board_init (const size_t size) {
   if (board == NULL) return NULL;
 
   bitboard_t top_left = set_bitboard (size, size / 2 - 1, size / 2 - 1);
-  board->black = shift_east(top_left) + shift_south(top_left);
+  board->black = shift_east(size, top_left) + shift_south(size, top_left);
   board->white = top_left + shift_sw (size, top_left);
 
   return board;
@@ -135,6 +135,7 @@ void board_set (board_t* board, const disc_t disc,
       case EMPTY_DISC:
         board->white &= ~mask;
         board->black &= ~mask;
+        break;
       case HINT_DISC:
         err (EXIT_FAILURE, "setting HINT_DISC is undefined");
     }
