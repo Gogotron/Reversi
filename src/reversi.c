@@ -97,6 +97,9 @@ int main (int argc, char* argv[]) {
     if (access (pathname, R_OK)) {
       err (EXIT_FAILURE, "%s", pathname);
     }
+    board_t* board = board_parse (pathname);
+    if (board == NULL) err (EXIT_FAILURE, "our of memory");
+    board_free (board);
   }
 
   return EXIT_SUCCESS;
