@@ -7,6 +7,7 @@
 #include <err.h>
 
 
+#define UNUSED __attribute__((unused))
 #define DIRECTIONS 8
 
 
@@ -27,12 +28,14 @@ static bitboard_t shift_south (const size_t size, const bitboard_t bitboard) {
 }
 
 
-static bitboard_t shift_east (const size_t size, const bitboard_t bitboard) {
+static bitboard_t shift_east (
+    const size_t UNUSED size, const bitboard_t bitboard) {
   return bitboard >> 1;
 }
 
 
-static bitboard_t shift_west (const size_t size, const bitboard_t bitboard) {
+static bitboard_t shift_west (
+    const size_t UNUSED size, const bitboard_t bitboard) {
   return bitboard << 1;
 }
 
