@@ -1,17 +1,18 @@
+INC_DIR = ../include
 CFLAGS = -Wall -Wextra -std=c11 -O2
-CPPFLAGS = -I../include/
+CPPFLAGS = -I$(INC_DIR)
 LDFLAGS = 
 
 all: reversi
 
 reversi: reversi.o board.o
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o reversi reversi.o board.o $(LDFLAGS)
+	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ $(LDFLAGS)
 
-reversi.o: reversi.c reversi.h ../include/board.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o reversi.o reversi.c
+reversi.o: reversi.c reversi.h $(INC_DIR)/board.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
-board.o: board.c ../include/board.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o board.o board.c
+board.o: board.c $(INC_DIR)/board.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 clean:
 	@rm -f *.o reversi

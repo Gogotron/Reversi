@@ -25,4 +25,4 @@ do
 	}
 done
 
-exit $([ ! failed_test ])
+exit $([ ${failed_test} == false ])

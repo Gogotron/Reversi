@@ -6,6 +6,9 @@ build:
 	@cd src/ && $(MAKE)
 	@cp -f src/$(EXE) ./
 
+check: build
+	@cd tests && $(MAKE)
+
 clean:
 	@cd src/ && $(MAKE) clean
 	@rm -f $(EXE)
@@ -17,4 +20,4 @@ help:
 	@echo "- make clean remove all files produced by compilation"
 	@echo "- make help display this help"
 
-.PHONY: all build clean help
+.PHONY: all build check clean help
