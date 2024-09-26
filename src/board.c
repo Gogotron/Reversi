@@ -180,10 +180,10 @@ static board_t* file_parser (const char* filename) {
   board_t* board = read_first_row (fd, player);
   if (board == NULL)
     parser_error (fd, NULL, "out of memory");
-  size_t size = board->size;
+  size_t size = board_size (board);
 
-  for (size_t i = 1; i < size; i++)
-    read_row (fd, board, i);
+  for (size_t row = 1; row < size; row++)
+    read_row (fd, board, row);
 
   char ch;
   do { /* Ignore all empty lines */
@@ -248,7 +248,7 @@ static disc_t read_player (FILE* fd) {
 static board_t* read_first_row (FILE* fd, const disc_t player) {
   char ch;
   size_t size;
-  disc_t row[MAX_BOARD_SIZE];
+  disc_t first_row[MAX_BOARD_SIZE];
 
   do { /* Ignore all empty lines */
     ch = read_character (fd);
@@ -261,7 +261,7 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
       case BLACK_DISC:
       case WHITE_DISC:
       case EMPTY_DISC:
-        row[size] = ch;
+        first_row[size] = ch;
         break;
       case '\n':
         goto line_end;
@@ -280,8 +280,8 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
 
   board_t* board = board_alloc (size, player);
   if (board == NULL) return NULL;
-  for (size_t i = 0; i < size; i++)
-    board->board[0][i] = row[i];
+  for (size_t column = 0; column < size; column++)
+    board_set (board, first_row[column], 0, column);
 
   return board;
 }
@@ -293,17 +293,17 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
     ch = read_character (fd);
   } while (ch == '\n');
 
-  for (size_t i = 0; i < board->size; i++) {
+  for (size_t column = 0; column < board_size (board); column++) {
     switch (ch) {
       case EOF:
       case '\n':
-        if (i != 0)
+        if (column != 0)
           parser_error (fd, board, "row is too short");
         break;
       case BLACK_DISC:
       case WHITE_DISC:
       case EMPTY_DISC:
-        board->board[row][i] = ch;
+        board_set (board, ch, row, column);
         break;
       default:
         parser_error (fd, board, "invalid character");
