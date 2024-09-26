@@ -79,8 +79,4 @@ score_t board_score (const board_t* board);
 /* Prints the current state of the game */
 int board_print (const board_t* board, FILE* fd);
 
-
-/* Externally accessible version of static function `parse_file` */
-board_t* board_parse (const char* filename);
-
 #endif /* BOARD_H */
