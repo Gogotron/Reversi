@@ -127,36 +127,60 @@ score_t board_score (const board_t* board) {
 }
 
 
+/* -------------------------------------------------------------------------
+   We first generate the board string, so that we may then write to `fd` the
+   current player, the board, and the score. This allows us to only call
+   `fprintf` once, making it trivial to return the number of written
+   characters.
+
+   The nxn-board is is written with an extra top row and an extra left column
+   for numeric indices, and the columns are 2 characters wide. Taking into
+   account the newline characters, we get that board must be held in a
+   character grid of height n+1 and width (n+1)*2+1, with one final character
+   available for the string terminator.
+
+   `snprintf` allows us to format the 2 character wide columns directly into
+   the `grid` string, while `index` keeps track of our position in `grid`. At
+   the same time, we must check its return value for negative numbers,
+   indicating an error.
+   ------------------------------------------------------------------------- */
 int board_print (const board_t* board, FILE* fd) {
-  int ret_val;
-  int chars_printed = 0;
-
-  char row[board->size * 2 + 1];
-  for (size_t i = 0; i < board->size; i++) {
-    row[i * 2] = ' ';
-    row[i * 2 + 1] = 'A' + i;
-  }
-  row[board->size * 2] = '\0';
-
-  ret_val = fprintf(fd, "'%c' player's turn.\n\n  %s\n", board->player, row);
-  if (ret_val == EOF) return -1;
-  chars_printed += ret_val;
-
-  for (size_t i = 0; i < board->size; i++) {
-    for (size_t j = 0; j < board->size; j++)
-      row[j * 2 + 1] = board->board[i][j];
-
-    ret_val = fprintf(fd, "%2ld%s\n", i + 1, row);
-    if (ret_val == EOF) return -1;
-    chars_printed += ret_val;
-  }
-
+  disc_t player = board_player (board);
+  size_t size = board_size (board);
   score_t score = board_score (board);
-  ret_val = fprintf(fd, "\nScore: '%c' = %d, '%c' = %d\n",
-                    BLACK_DISC, score.black,
-                    WHITE_DISC, score.white);
-  if (ret_val == EOF) return -1;
-  chars_printed += ret_val;
 
+  char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
+  size_t index = 0;
+  grid[0] = ' '; grid[1] = ' ';
+  index += 2;
+  for (size_t column = 0; column < size; column++) {
+    if (snprintf (grid + index, 3, " %c", (char) ('A' + column))
+        < 0) return -1;
+    index += 2;
+  }
+  grid[index] = '\n';
+  index++;
+  for (size_t row = 0; row < size; row++) {
+    if (snprintf (grid + index, 3, "%2ld", row + 1)
+        < 0) return -1;
+    index += 2;
+    for (size_t column = 0; column < size; column++){
+      if (snprintf (grid + index, 3, " %c", board_get (board, row, column))
+          < 0) return -1;
+      index += 2;
+    }
+    grid[index] = '\n';
+    index++;
+  }
+  grid[index] = '\0';
+
+  int chars_printed = fprintf (fd,
+      "'%c' player's turn.\n"
+      "\n"
+      "%s"
+      "\n"
+      "Score: '%c' = %d, '%c' = %d\n",
+      player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
+  if (chars_printed == EOF) return -1;
   return chars_printed;
 }
