@@ -7,6 +7,9 @@
 #include <err.h>
 
 
+#define DIRECTIONS 8
+
+
 static board_t* file_parser (const char* filename);
 static void parser_error (FILE* fd, board_t* board, const char* errmsg);
 static char read_character (FILE* fd);
@@ -16,6 +19,19 @@ static board_t* read_first_row (FILE* fd, const disc_t player);
 static void read_row (FILE* fd, board_t* board, const size_t row);
 static bitboard_t set_bitboard (
     const size_t size, const size_t row, const size_t column);
+static bitboard_t shift_north (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_south (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_east (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_west (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_nw (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_sw (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_se (const size_t size, const bitboard_t bitboard);
+static bitboard_t shift_ne (const size_t size, const bitboard_t bitboard);
+
+/* Array of function pointers on directions */
+static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
+{ shift_ of on-bits by a given pattenorth, shift_south, shift_east, shift_west,
+  shift_nw, shift_sw, shift_se, shift_ne };
 
 
 /* Internal board_t structure (hiden from the outside) */
@@ -329,4 +345,44 @@ static bitboard_t set_bitboard (
     const size_t size, const size_t row, const size_t column) {
   int index = column + row * (size + 1); /* watch out for the separating bit */
   return 1 << index;
+}
+
+
+static bitboard_t shift_north (const size_t size, const bitboard_t bitboard) {
+  return bitboard >> (size + 1);
+}
+
+
+static bitboard_t shift_south (const size_t size, const bitboard_t bitboard) {
+  return bitboard << (size + 1);
+}
+
+
+static bitboard_t shift_east (const size_t size, const bitboard_t bitboard) {
+  return bitboard >> 1;
+}
+
+
+static bitboard_t shift_west (const size_t size, const bitboard_t bitboard) {
+  return bitboard << 1;
+}
+
+
+static bitboard_t shift_nw (const size_t size, const bitboard_t bitboard) {
+  return bitboard >> size;
+}
+
+
+static bitboard_t shift_sw (const size_t size, const bitboard_t bitboard) {
+  return bitboard << (size + 2);
+}
+
+
+static bitboard_t shift_se (const size_t size, const bitboard_t bitboard) {
+  return bitboard << size;
+}
+
+
+static bitboard_t shift_ne (const size_t size, const bitboard_t bitboard) {
+  return bitboard >> (size + 2);
 }
