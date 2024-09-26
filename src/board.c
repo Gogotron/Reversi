@@ -14,13 +14,18 @@ static char discard_comment (FILE* fd);
 static disc_t read_player (FILE* fd);
 static board_t* read_first_row (FILE* fd, const disc_t player);
 static void read_row (FILE* fd, board_t* board, const size_t row);
+static bitboard_t set_bitboard (
+    const size_t size, const size_t row, const size_t column);
 
 
 /* Internal board_t structure (hiden from the outside) */
 struct board_t {
   size_t size;
   disc_t player;
-  disc_t** board;
+  bitboard_t black;
+  bitboard_t white;
+  bitboard_t move;
+  bitboard_t next_move;
 };
 
 
@@ -317,4 +322,11 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
 
 board_t* board_parse (const char* filename) {
   return file_parser (filename);
+}
+
+
+static bitboard_t set_bitboard (
+    const size_t size, const size_t row, const size_t column) {
+  int index = column + row * (size + 1); /* watch out for the separating bit */
+  return 1 << index;
 }
