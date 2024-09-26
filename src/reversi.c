@@ -14,6 +14,150 @@ static bool contest_mode = false;
 static bool verbose = false;
 
 
+static void parser_error (FILE* fd, board_t* board, const char* errmsg) {
+  fclose (fd);
+  board_free (board);
+  fprintf (stderr, "error: %s\n", errmsg);
+  exit (EXIT_FAILURE);
+}
+
+
+static char discard_comment (FILE* fd) {
+  char ch;
+  do {
+    ch = fgetc (fd);
+  } while (ch != '\n' && ch != EOF);
+  return ch;
+}
+
+
+static char read_character (FILE* fd) {
+  char ch;
+  while (true) {
+    ch = fgetc (fd);
+    switch (ch) {
+      case '#':
+        return discard_comment (fd);
+      case ' ':
+      case '\t':
+        break;
+      default:
+        return ch;
+    }
+  }
+}
+
+
+static disc_t read_player (FILE* fd) {
+  char ch;
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+  } while (ch == '\n');
+  if (ch ==  EOF)
+    parser_error (fd, NULL, "player is missing");
+
+  if (ch != BLACK_DISC && ch != WHITE_DISC)
+    parser_error (fd, NULL, "player is incorrect");
+  return ch;
+}
+
+
+static board_t* read_first_row (FILE* fd, const disc_t player) {
+  char ch;
+  size_t size;
+  disc_t first_row[MAX_BOARD_SIZE];
+
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+  } while (ch == '\n');
+  if (ch == EOF)
+    parser_error (fd, NULL, "board is missing");
+
+  for (size = 0; size < MAX_BOARD_SIZE; size++) {
+    switch (ch) {
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        first_row[size] = ch;
+        break;
+      case '\n':
+        goto line_end;
+      default:
+        parser_error (fd, NULL, "wrong character");
+    }
+    ch = read_character (fd);
+    if (ch == EOF)
+      parser_error (fd, NULL, "board only has 1 row");
+  }
+  if (ch != '\n')
+    parser_error (fd, NULL, "1st row has too many columns");
+  line_end:
+  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
+    parser_error (fd, NULL, "invalid number of rows");
+
+  board_t* board = board_alloc (size, player);
+  if (board == NULL) return NULL;
+  for (size_t column = 0; column < size; column++)
+    board_set (board, first_row[column], 0, column);
+
+  return board;
+}
+
+
+static void read_row (FILE* fd, board_t* board, const size_t row) {
+  char ch;
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+  } while (ch == '\n');
+
+  for (size_t column = 0; column < board_size (board); column++) {
+    switch (ch) {
+      case EOF:
+      case '\n':
+        if (column != 0)
+          parser_error (fd, board, "row is too short");
+        break;
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        board_set (board, ch, row, column);
+        break;
+      default:
+        parser_error (fd, board, "invalid character");
+    }
+    ch = read_character (fd);
+  }
+  if ( ch != '\n' && ch != EOF)
+    parser_error (fd, board, "row is too long");
+}
+
+
+static board_t* file_parser (const char* filename) {
+  FILE* fd  = fopen (filename, "r");
+  if (fd == NULL)
+    parser_error (NULL, NULL, "could not open file");
+
+  disc_t player = read_player (fd);
+  board_t* board = read_first_row (fd, player);
+  if (board == NULL)
+    parser_error (fd, NULL, "out of memory");
+  size_t size = board_size (board);
+
+  for (size_t row = 1; row < size; row++)
+    read_row (fd, board, row);
+
+  char ch;
+  do { /* Ignore all empty lines */
+    ch = read_character (fd);
+  } while (ch == '\n');
+  if (ch != EOF)
+    parser_error (fd, board, "too many lines");
+
+  fclose (fd);
+  return board;
+}
+
+
 static void usage (void) {
   fputs ("Try `reversi --help' for more information.\n", stdout);
   exit (EXIT_SUCCESS);
@@ -97,8 +241,13 @@ int main (int argc, char* argv[]) {
     if (access (pathname, R_OK)) {
       err (EXIT_FAILURE, "%s", pathname);
     }
-    board_t* board = board_parse (pathname);
+    board_t* board = file_parser (pathname);
     if (board == NULL) err (EXIT_FAILURE, "our of memory");
+    board_free (board);
+  } else {
+    board_t* board = board_init (board_size);
+    if (board == NULL) err (EXIT_FAILURE, "our of memory");
+    board_print (board, stdout);
     board_free (board);
   }
 

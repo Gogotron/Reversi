@@ -10,15 +10,6 @@
 #define DIRECTIONS 8
 
 
-static board_t* file_parser (const char* filename);
-static void parser_error (FILE* fd, board_t* board, const char* errmsg);
-static char read_character (FILE* fd);
-static char discard_comment (FILE* fd);
-static disc_t read_player (FILE* fd);
-static board_t* read_first_row (FILE* fd, const disc_t player);
-static void read_row (FILE* fd, board_t* board, const size_t row);
-
-
 static bitboard_t set_bitboard (
     const size_t size, const size_t row, const size_t column) {
   int index = column + row * (size + 1);
@@ -72,7 +63,7 @@ static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
   shift_nw, shift_sw, shift_se, shift_ne };
 
 
-/* Internal board_t structure (hiden from the outside) */
+/* Internal board_t structure (hidden from the outside) */
 struct board_t {
   size_t size;
   disc_t player;
@@ -198,186 +189,60 @@ score_t board_score (const board_t* board) {
 }
 
 
-/* TODO and refactor */
+/* -------------------------------------------------------------------------
+   We first generate the board string, so that we may then write to `fd` the
+   current player, the board, and the score. This allows us to only call
+   `fprintf` once, making it trivial to return the number of written
+   characters.
+
+   The nxn-board is is written with an extra top row and an extra left column
+   for numeric indices, and the columns are 2 characters wide. Taking into
+   account the newline characters, we get that board must be held in a
+   character grid of height n+1 and width (n+1)*2+1, with one final character
+   available for the string terminator.
+
+   `snprintf` allows us to format the 2 character wide columns directly into
+   the `grid` string, while `index` keeps track of our position in `grid`. At
+   the same time, we must check its return value for negative numbers,
+   indicating an error.
+   ------------------------------------------------------------------------- */
 int board_print (const board_t* board, FILE* fd) {
-  int ret_val;
-  int chars_printed = 0;
-
-  char row[board->size * 2 + 1];
-  for (size_t i = 0; i < board->size; i++) {
-    row[i * 2] = ' ';
-    row[i * 2 + 1] = 'A' + i;
-  }
-  row[board->size * 2] = '\0';
-
-  ret_val = fprintf(fd, "'%c' player's turn.\n\n  %s\n", board->player, row);
-  if (ret_val == EOF) return -1;
-  chars_printed += ret_val;
-
-  for (size_t i = 0; i < board->size; i++) {
-    for (size_t j = 0; j < board->size; j++)
-      row[j * 2 + 1] = board->board[i][j];
-
-    ret_val = fprintf(fd, "%2ld%s\n", i + 1, row);
-    if (ret_val == EOF) return -1;
-    chars_printed += ret_val;
-  }
-
+  disc_t player = board_player (board);
+  size_t size = board_size (board);
   score_t score = board_score (board);
-  ret_val = fprintf(fd, "\nScore: '%c' = %d, '%c' = %d\n",
-                    BLACK_DISC, score.black,
-                    WHITE_DISC, score.white);
-  if (ret_val == EOF) return -1;
-  chars_printed += ret_val;
 
+  char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
+  size_t index = 0;
+  grid[0] = ' '; grid[1] = ' ';
+  index += 2;
+  for (size_t column = 0; column < size; column++) {
+    if (snprintf (grid + index, 3, " %c", (char) ('A' + column))
+        < 0) return -1;
+    index += 2;
+  }
+  grid[index] = '\n';
+  index++;
+  for (size_t row = 0; row < size; row++) {
+    if (snprintf (grid + index, 3, "%2ld", row + 1)
+        < 0) return -1;
+    index += 2;
+    for (size_t column = 0; column < size; column++){
+      if (snprintf (grid + index, 3, " %c", board_get (board, row, column))
+          < 0) return -1;
+      index += 2;
+    }
+    grid[index] = '\n';
+    index++;
+  }
+  grid[index] = '\0';
+
+  int chars_printed = fprintf (fd,
+      "'%c' player's turn.\n"
+      "\n"
+      "%s"
+      "\n"
+      "Score: '%c' = %d, '%c' = %d\n",
+      player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
+  if (chars_printed == EOF) return -1;
   return chars_printed;
-}
-
-
-static board_t* file_parser (const char* filename) {
-  FILE* fd  = fopen (filename, "r");
-  if (fd == NULL)
-    parser_error (NULL, NULL, "could not open file");
-
-  disc_t player = read_player (fd);
-  board_t* board = read_first_row (fd, player);
-  if (board == NULL)
-    parser_error (fd, NULL, "out of memory");
-  size_t size = board->size;
-
-  for (size_t i = 1; i < size; i++)
-    read_row (fd, board, i);
-
-  char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch != EOF)
-    parser_error (fd, board, "too many lines");
-
-  fclose (fd);
-  return board;
-}
-
-
-static void parser_error (FILE* fd, board_t* board, const char* errmsg) {
-  fclose (fd);
-  board_free (board);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
-}
-
-
-static char read_character (FILE* fd) {
-  char ch;
-  while (true) {
-    ch = fgetc (fd);
-    switch (ch) {
-      case '#':
-        return discard_comment (fd);
-      case ' ':
-      case '\t':
-        break;
-      default:
-        return ch;
-    }
-  }
-}
-
-
-static char discard_comment (FILE* fd) {
-  char ch;
-  do {
-    ch = fgetc (fd);
-  } while (ch != '\n' && ch != EOF);
-  return ch;
-}
-
-
-static disc_t read_player (FILE* fd) {
-  char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch ==  EOF)
-    parser_error (fd, NULL, "player is missing");
-
-  if (ch != BLACK_DISC && ch != WHITE_DISC)
-    parser_error (fd, NULL, "player is incorrect");
-  return ch;
-}
-
-
-static board_t* read_first_row (FILE* fd, const disc_t player) {
-  char ch;
-  size_t size;
-  disc_t row[MAX_BOARD_SIZE];
-
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch == EOF)
-    parser_error (fd, NULL, "board is missing");
-
-  for (size = 0; size < MAX_BOARD_SIZE; size++) {
-    switch (ch) {
-      case BLACK_DISC:
-      case WHITE_DISC:
-      case EMPTY_DISC:
-        row[size] = ch;
-        break;
-      case '\n':
-        goto line_end;
-      default:
-        parser_error (fd, NULL, "wrong character");
-    }
-    ch = read_character (fd);
-    if (ch == EOF)
-      parser_error (fd, NULL, "board only has 1 row");
-  }
-  if (ch != '\n')
-    parser_error (fd, NULL, "1st row has too many columns");
-  line_end:
-  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
-    parser_error (fd, NULL, "invalid number of rows");
-
-  board_t* board = board_alloc (size, player);
-  if (board == NULL) return NULL;
-  for (size_t i = 0; i < size; i++)
-    board->board[0][i] = row[i];
-
-  return board;
-}
-
-
-static void read_row (FILE* fd, board_t* board, const size_t row) {
-  char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-
-  for (size_t i = 0; i < board->size; i++) {
-    switch (ch) {
-      case EOF:
-      case '\n':
-        if (i != 0)
-          parser_error (fd, board, "row is too short");
-        break;
-      case BLACK_DISC:
-      case WHITE_DISC:
-      case EMPTY_DISC:
-        board->board[row][i] = ch;
-        break;
-      default:
-        parser_error (fd, board, "invalid character");
-    }
-    ch = read_character (fd);
-  }
-  if ( ch != '\n' && ch != EOF)
-    parser_error (fd, board, "row is too long");
-}
-
-
-board_t* board_parse (const char* filename) {
-  return file_parser (filename);
 }
