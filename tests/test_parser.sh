@@ -11,7 +11,7 @@ fi
 failed_test=false
 for file in board_parser/*.pass
 do
-	"${EXECUTABLE}" "${file}" || {
+	"${EXECUTABLE}" "${file}" 1> /dev/null || {
 		echo "Should have passed: ${file}"
 		failed_test=true
 	}

@@ -236,20 +236,19 @@ int main (int argc, char* argv[]) {
     }
   }
 
+  board_t* board;
   if (optind < argc) {
     char* pathname = argv[optind];
     if (access (pathname, R_OK)) {
       err (EXIT_FAILURE, "%s", pathname);
     }
-    board_t* board = file_parser (pathname);
-    if (board == NULL) err (EXIT_FAILURE, "our of memory");
-    board_free (board);
+    board = file_parser (pathname);
   } else {
-    board_t* board = board_init (board_size);
-    if (board == NULL) err (EXIT_FAILURE, "our of memory");
-    board_print (board, stdout);
-    board_free (board);
+    board = board_init (board_size);
   }
+  if (board == NULL) err (EXIT_FAILURE, "our of memory");
+  board_print (board, stdout);
+  board_free (board);
 
   return EXIT_SUCCESS;
 }
