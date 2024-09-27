@@ -14,7 +14,7 @@
 static bitboard_t set_bitboard (
     const size_t size, const size_t row, const size_t column) {
   int index = column + row * (size + 1);
-  return 1 << index;
+  return (bitboard_t) 1 << index;
 }
 
 
@@ -30,33 +30,33 @@ static bitboard_t shift_south (const size_t size, const bitboard_t bitboard) {
 
 static bitboard_t shift_east (
     const size_t UNUSED size, const bitboard_t bitboard) {
-  return bitboard >> 1;
+  return bitboard << 1;
 }
 
 
 static bitboard_t shift_west (
     const size_t UNUSED size, const bitboard_t bitboard) {
-  return bitboard << 1;
+  return bitboard >> 1;
 }
 
 
 static bitboard_t shift_nw (const size_t size, const bitboard_t bitboard) {
-  return bitboard >> size;
+  return bitboard >> (size + 2);
 }
 
 
 static bitboard_t shift_sw (const size_t size, const bitboard_t bitboard) {
-  return bitboard << (size + 2);
-}
-
-
-static bitboard_t shift_se (const size_t size, const bitboard_t bitboard) {
   return bitboard << size;
 }
 
 
+static bitboard_t shift_se (const size_t size, const bitboard_t bitboard) {
+  return bitboard << (size + 2);
+}
+
+
 static bitboard_t shift_ne (const size_t size, const bitboard_t bitboard) {
-  return bitboard >> (size + 2);
+  return bitboard >> size;
 }
 
 
@@ -102,8 +102,8 @@ board_t* board_init (const size_t size) {
   if (board == NULL) return NULL;
 
   bitboard_t top_left = set_bitboard (size, size / 2 - 1, size / 2 - 1);
-  board->black = shift_east(size, top_left) + shift_south(size, top_left);
-  board->white = top_left + shift_sw (size, top_left);
+  board->black = shift_east(size, top_left) | shift_south(size, top_left);
+  board->white = top_left | shift_se (size, top_left);
 
   return board;
 }
