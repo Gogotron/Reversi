@@ -38,10 +38,6 @@ typedef struct {
 typedef struct board_t board_t;
 
 
-/* Base bitboard type */
-typedef unsigned __int128 bitboard_t;
-
-
 /* Creates a board of size `size` and returns a pointer to it, or NULL if
  * something wrong happened */
 board_t* board_alloc (const size_t size, const disc_t player);

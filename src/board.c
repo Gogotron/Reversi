@@ -5,10 +5,15 @@
 #include <stdlib.h>
 
 #include <err.h>
+#include <stdint.h>
 
 
 #define UNUSED __attribute__((unused))
 #define DIRECTIONS 8
+
+
+/* Base bitboard type */
+typedef unsigned __int128 bitboard_t;
 
 
 static bitboard_t set_bitboard (
@@ -175,19 +180,36 @@ void board_set (board_t* board, const disc_t disc,
 }
 
 
+/* -------------------------------------------------------------------------
+   The SWAR algorithm for 64 bits, based on the implementation for 32 bits
+   found here:
+   https://www.playingwithpointers.com/blog/swar.html
+   ------------------------------------------------------------------------- */
+static size_t swar64 (const uint64_t bits) {
+  uint64_t i = bits - ((bits >> 1) & 0x5555555555555555);
+  i = (i &  0x3333333333333333) + ((i >> 2)
+      &  0x3333333333333333);
+  return (((i + (i >> 4)) &  0x0F0F0F0F0F0F0F0F)
+      *  0x0101010101010101) >> (64 - 8);
+}
+
+
+/* -------------------------------------------------------------------------
+   It is possible to implement SWAR for `__int128`, but the resulting code is
+   inelegant and harder to read, due to the impossibility of declaring 128 bit
+   integer constants. The resulting assembly code is also slightly longer.
+   ------------------------------------------------------------------------- */
+static size_t bitboard_popcount(const bitboard_t bitboard) {
+  size_t upper = swar64 (bitboard >> 64);
+  size_t lower = swar64 (bitboard);
+  return upper + lower;
+}
+
+
 score_t board_score (const board_t* board) {
-  score_t score = { 0, 0 };
-  bitboard_t mask = 1;
-  for (size_t i = 0; i < board->size; i++) {
-    for (size_t j = 0; j < board->size; j++) {
-      if (board->black & mask)
-        score.black++;
-      else if (board->white & mask)
-        score.white++;
-      mask <<= 1;
-    }
-    mask <<= 1;
-  }
+  score_t score;
+  score.black = bitboard_popcount (board->black);
+  score.white = bitboard_popcount (board->white);
   return score;
 }
 
