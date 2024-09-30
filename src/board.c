@@ -124,30 +124,24 @@ struct board_t {
 };
 
 
-static void cache_moves (board_t* board) {
-  if (board->move != (bitboard_t) -1)
-    return;
-
-  bitboard_t player, opponent;
+size_t board_count_player_moves (board_t* board) {
+  bitboard_t* player;
+  bitboard_t* opponent;
   switch (board->player) {
     case BLACK_DISC:
-      player = board->black;
-      opponent = board->white;
+      player = &(board->black);
+      opponent = &(board->white);
       break;
     case WHITE_DISC:
-      player = board->white;
-      opponent = board->black;
+      player = &(board->white);
+      opponent = &(board->black);
       break;
     default:
       board_free (board);
       err (EXIT_FAILURE, "invalid board player");
   }
-  board->move = compute_moves (board->size, player, opponent);
-}
 
-
-size_t board_count_player_moves (board_t* board) {
-  cache_moves (board);
+  board->move = compute_moves (board->size, *player, *opponent);
   return bitboard_popcount (board->move);
 }
 
@@ -180,7 +174,8 @@ board_t* board_init (const size_t size) {
   board->black = shift_east(size, top_left) | shift_south(size, top_left);
   board->white = top_left | shift_se (size, top_left);
 
-  cache_moves (board);
+  board->move = compute_moves (board->size, board->black, board->white);
+
   return board;
 }
 
@@ -250,7 +245,6 @@ void board_set (board_t* board, const disc_t disc,
     case HINT_DISC:
       err (EXIT_FAILURE, "setting HINT_DISC is undefined");
   }
-  cache_moves (board);
 }
 
 
@@ -318,4 +312,53 @@ int board_print (const board_t* board, FILE* fd) {
       player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
   if (chars_printed == EOF) return -1;
   return chars_printed;
+}
+
+
+bool board_is_move_valid (const board_t* board, const move_t move) {
+  bitboard_t mask = set_bitboard(board->size, move.row, move.column);
+  return (board->move & mask) != 0;
+}
+
+
+bool board_play (board_t* board, const move_t move) {
+  bitboard_t* player;
+  bitboard_t* opponent;
+  switch (board->player) {
+    case BLACK_DISC:
+      player = &(board->black);
+      opponent = &(board->white);
+      break;
+    case WHITE_DISC:
+      player = &(board->white);
+      opponent = &(board->black);
+      break;
+    default:
+      board_free (board);
+      err (EXIT_FAILURE, "invalid board player");
+  }
+
+  bitboard_t move_mask = set_bitboard (board->size, move.row, move.column);
+  bitboard_t flipped = 0;
+  for (size_t dir = 0; dir < DIRECTIONS; dir++) {
+    bitboard_t line = shifts[dir] (board->size, move_mask);
+    while ((line & ~*opponent) == 0) {
+      line |= shifts[dir] (board->size, line);
+    }
+    if ((line & *player) != 0)
+      flipped |= line;
+  }
+  *player |= move_mask | flipped;
+  *opponent &= ~flipped;
+
+  board->move = compute_moves (board->size, *player, *opponent);
+
+  if (~(board->black | board->white) == 0)
+    board->player = EMPTY_DISC;
+  else if (board->player == BLACK_DISC)
+    board->player = WHITE_DISC;
+  else
+    board->player = BLACK_DISC;
+
+  return true;
 }

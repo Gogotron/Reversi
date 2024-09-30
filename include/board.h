@@ -1,6 +1,7 @@
 #ifndef BOARD_H
 #define BOARD_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 
@@ -78,5 +79,9 @@ score_t board_score (const board_t* board);
 
 /* Prints the current state of the game */
 int board_print (const board_t* board, FILE* fd);
+
+size_t board_count_player_moves (board_t* board);
+bool board_is_move_valid (const board_t* board, const move_t move);
+bool board_play (board_t* board, const move_t move);
 
 #endif /* BOARD_H */
