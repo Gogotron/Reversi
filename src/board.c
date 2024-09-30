@@ -231,24 +231,24 @@ disc_t board_get (const board_t* board,
 
 void board_set (board_t* board, const disc_t disc,
                 const size_t row, const size_t column) {
-  if (row < board->size && column < board->size) {
-    bitboard_t mask = set_bitboard (board->size, row, column);
-    switch (disc) {
-      case BLACK_DISC:
-        board->black |= mask;
-        board->white &= ~mask;
-        break;
-      case WHITE_DISC:
-        board->white |= mask;
-        board->black &= ~mask;
-        break;
-      case EMPTY_DISC:
-        board->white &= ~mask;
-        board->black &= ~mask;
-        break;
-      case HINT_DISC:
-        err (EXIT_FAILURE, "setting HINT_DISC is undefined");
-    }
+  if (row >= board->size || column >= board->size)
+    return;
+  bitboard_t mask = set_bitboard (board->size, row, column);
+  switch (disc) {
+    case BLACK_DISC:
+      board->black |= mask;
+      board->white &= ~mask;
+      break;
+    case WHITE_DISC:
+      board->white |= mask;
+      board->black &= ~mask;
+      break;
+    case EMPTY_DISC:
+      board->white &= ~mask;
+      board->black &= ~mask;
+      break;
+    case HINT_DISC:
+      err (EXIT_FAILURE, "setting HINT_DISC is undefined");
   }
   cache_moves (board);
 }
