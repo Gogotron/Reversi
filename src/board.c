@@ -71,6 +71,48 @@ static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
   shift_nw, shift_sw, shift_se, shift_ne };
 
 
+/* -------------------------------------------------------------------------
+   The SWAR algorithm for 64 bits, based on the implementation for 32 bits
+   found here:
+   https://www.playingwithpointers.com/blog/swar.html
+   ------------------------------------------------------------------------- */
+static size_t swar64 (const uint64_t bits) {
+  uint64_t i = bits - ((bits >> 1) & 0x5555555555555555);
+  i = (i &  0x3333333333333333) + ((i >> 2)
+      &  0x3333333333333333);
+  return (((i + (i >> 4)) &  0x0F0F0F0F0F0F0F0F)
+      *  0x0101010101010101) >> (64 - 8);
+}
+
+
+/* -------------------------------------------------------------------------
+   It is possible to implement SWAR for `__int128`, but the resulting code is
+   inelegant and harder to read, due to the impossibility of declaring 128 bit
+   integer constants. The resulting assembly code is also slightly longer.
+   ------------------------------------------------------------------------- */
+static size_t bitboard_popcount(const bitboard_t bitboard) {
+  size_t upper = swar64 (bitboard >> 64);
+  size_t lower = swar64 (bitboard);
+  return upper + lower;
+}
+
+
+static bitboard_t compute_moves (const size_t size,
+    const bitboard_t player, const bitboard_t opponent) {
+  bitboard_t empty = ~(player | opponent);
+  bitboard_t moves = 0;
+  bitboard_t candidates;
+  for (size_t dir = 0; dir < DIRECTIONS; dir++) {
+    candidates = opponent & shifts[dir] (size, player);
+    while (candidates != 0) {
+      moves |= empty & shifts[dir] (size, candidates);
+      candidates = opponent & shifts[dir] (size, candidates);
+    }
+  }
+  return moves;
+}
+
+
 /* Internal board_t structure (hidden from the outside) */
 struct board_t {
   size_t size;
@@ -82,6 +124,34 @@ struct board_t {
 };
 
 
+static void cache_moves (board_t* board) {
+  if (board->move != (bitboard_t) -1)
+    return;
+
+  bitboard_t player, opponent;
+  switch (board->player) {
+    case BLACK_DISC:
+      player = board->black;
+      opponent = board->white;
+      break;
+    case WHITE_DISC:
+      player = board->white;
+      opponent = board->black;
+      break;
+    default:
+      board_free (board);
+      err (EXIT_FAILURE, "invalid board player");
+  }
+  board->move = compute_moves (board->size, player, opponent);
+}
+
+
+size_t board_count_player_moves (board_t* board) {
+  cache_moves (board);
+  return bitboard_popcount (board->move);
+}
+
+
 board_t* board_alloc (const size_t size, const disc_t player) {
   board_t* board = malloc (sizeof (board_t));
   if (board == NULL) return NULL;
@@ -90,7 +160,7 @@ board_t* board_alloc (const size_t size, const disc_t player) {
   board->player = player;
   board->black = 0;
   board->white = 0;
-  board->move = 0;
+  board->move = -1;
   board->next_move = 0;
   
   return board;
@@ -110,6 +180,7 @@ board_t* board_init (const size_t size) {
   board->black = shift_east(size, top_left) | shift_south(size, top_left);
   board->white = top_left | shift_se (size, top_left);
 
+  cache_moves (board);
   return board;
 }
 
@@ -152,6 +223,8 @@ disc_t board_get (const board_t* board,
     return BLACK_DISC;
   if (board->white & mask)
     return WHITE_DISC;
+  if (board->move & mask)
+    return HINT_DISC;
   return EMPTY_DISC;
 }
 
@@ -177,32 +250,7 @@ void board_set (board_t* board, const disc_t disc,
         err (EXIT_FAILURE, "setting HINT_DISC is undefined");
     }
   }
-}
-
-
-/* -------------------------------------------------------------------------
-   The SWAR algorithm for 64 bits, based on the implementation for 32 bits
-   found here:
-   https://www.playingwithpointers.com/blog/swar.html
-   ------------------------------------------------------------------------- */
-static size_t swar64 (const uint64_t bits) {
-  uint64_t i = bits - ((bits >> 1) & 0x5555555555555555);
-  i = (i &  0x3333333333333333) + ((i >> 2)
-      &  0x3333333333333333);
-  return (((i + (i >> 4)) &  0x0F0F0F0F0F0F0F0F)
-      *  0x0101010101010101) >> (64 - 8);
-}
-
-
-/* -------------------------------------------------------------------------
-   It is possible to implement SWAR for `__int128`, but the resulting code is
-   inelegant and harder to read, due to the impossibility of declaring 128 bit
-   integer constants. The resulting assembly code is also slightly longer.
-   ------------------------------------------------------------------------- */
-static size_t bitboard_popcount(const bitboard_t bitboard) {
-  size_t upper = swar64 (bitboard >> 64);
-  size_t lower = swar64 (bitboard);
-  return upper + lower;
+  cache_moves (board);
 }
 
 
