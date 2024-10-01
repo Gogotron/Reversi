@@ -72,6 +72,22 @@ static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
 
 
 /* -------------------------------------------------------------------------
+   These numbers are those corresponding to a mask of the bits on the nxn
+   board, for different board sizes. For example, the first one, n=2, is 110110
+   (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
+   them into their base 2^64 representation. We only store the mask for valid
+   board sizes.
+   ------------------------------------------------------------------------- */
+static bitboard_t board_area[5] = {
+  0x1b,
+  0x7bdef,
+  0x1fbf7efdfbf,
+  ((bitboard_t) 0x7f << 64) | 0xbfdfeff7fbfdfeff,
+  ((bitboard_t) 0x1ffbff7feffd << 64) | 0xffbff7feffdffbff,
+};
+
+
+/* -------------------------------------------------------------------------
    The SWAR algorithm for 64 bits, based on the implementation for 32 bits
    found here:
    https://www.playingwithpointers.com/blog/swar.html
@@ -124,7 +140,7 @@ struct board_t {
 };
 
 
-size_t board_count_player_moves (board_t* board) {
+static void update_moves (board_t* board) {
   bitboard_t* player;
   bitboard_t* opponent;
   switch (board->player) {
@@ -142,11 +158,21 @@ size_t board_count_player_moves (board_t* board) {
   }
 
   board->move = compute_moves (board->size, *player, *opponent);
+  if ((board->black | board->white) == board_area[board->size / 2 - 1])
+    board->player = EMPTY_DISC;
+}
+
+
+size_t board_count_player_moves (board_t* board) {
+  update_moves (board);
   return bitboard_popcount (board->move);
 }
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
+  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
+    return NULL;
+
   board_t* board = malloc (sizeof (board_t));
   if (board == NULL) return NULL;
 
@@ -154,7 +180,7 @@ board_t* board_alloc (const size_t size, const disc_t player) {
   board->player = player;
   board->black = 0;
   board->white = 0;
-  board->move = -1;
+  board->move = 0;
   board->next_move = 0;
   
   return board;
@@ -174,13 +200,19 @@ board_t* board_init (const size_t size) {
   board->black = shift_east(size, top_left) | shift_south(size, top_left);
   board->white = top_left | shift_se (size, top_left);
 
+  /* We don't need to call `update_moves` since we already know the player and
+   * the opponent. We can skip the switch in `update_moves`. */
   board->move = compute_moves (board->size, board->black, board->white);
+  if ((board->black | board->white) == board_area[board->size / 2 - 1])
+    board->player = EMPTY_DISC;
 
   return board;
 }
 
 
 board_t* board_copy (const board_t* board) {
+  if (board == NULL) return NULL;
+
   board_t* new_board = board_alloc (board->size, board->player);
   if (new_board == NULL) return NULL;
 
@@ -210,7 +242,7 @@ void board_set_player (board_t* board, const disc_t player) {
 
 disc_t board_get (const board_t* board,
                   const size_t row, const size_t column) {
-  if (row >= board->size || column >= board->size)
+  if (board == NULL || row >= board->size || column >= board->size)
     return EMPTY_DISC;
 
   bitboard_t mask = set_bitboard (board->size, row, column);
@@ -226,7 +258,7 @@ disc_t board_get (const board_t* board,
 
 void board_set (board_t* board, const disc_t disc,
                 const size_t row, const size_t column) {
-  if (row >= board->size || column >= board->size)
+  if (board == NULL || row >= board->size || column >= board->size)
     return;
   bitboard_t mask = set_bitboard (board->size, row, column);
   switch (disc) {
@@ -274,10 +306,9 @@ score_t board_score (const board_t* board) {
    indicating an error.
    ------------------------------------------------------------------------- */
 int board_print (const board_t* board, FILE* fd) {
-  disc_t player = board_player (board);
-  size_t size = board_size (board);
-  score_t score = board_score (board);
+  if (board == NULL) return -1;
 
+  size_t size = board_size (board);
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
   size_t index = 0;
   grid[0] = ' '; grid[1] = ' ';
@@ -303,13 +334,14 @@ int board_print (const board_t* board, FILE* fd) {
   }
   grid[index] = '\0';
 
+  score_t score = board_score (board);
   int chars_printed = fprintf (fd,
       "'%c' player's turn.\n"
       "\n"
       "%s"
       "\n"
       "Score: '%c' = %d, '%c' = %d\n",
-      player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
+      board->player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
   if (chars_printed == EOF) return -1;
   return chars_printed;
 }
@@ -322,6 +354,8 @@ bool board_is_move_valid (const board_t* board, const move_t move) {
 
 
 bool board_play (board_t* board, const move_t move) {
+  update_moves (board);
+  if (!board_is_move_valid (board, move)) return false;
   bitboard_t* player;
   bitboard_t* opponent;
   switch (board->player) {
@@ -353,7 +387,7 @@ bool board_play (board_t* board, const move_t move) {
 
   board->move = compute_moves (board->size, *player, *opponent);
 
-  if (~(board->black | board->white) == 0)
+  if ((board->black | board->white) == board_area[board->size / 2 - 1])
     board->player = EMPTY_DISC;
   else if (board->player == BLACK_DISC)
     board->player = WHITE_DISC;
@@ -361,4 +395,8 @@ bool board_play (board_t* board, const move_t move) {
     board->player = BLACK_DISC;
 
   return true;
+}
+
+
+move_t board_next_move (board_t* board) {
 }

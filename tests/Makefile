@@ -14,8 +14,8 @@ file_parser:
 bitboard: board_tests
 	@./board_tests
 
-board_tests: board_tests.o board.o
-	$(gcc) -std=c11 -g -o $@ $^
+board_tests: board_tests.o ../src/board.o
+	$(CC) -std=c11 -g -o $@ $^
 
 board_tests.o: board_tests.c $(INC_DIR)/board.h
 	$(CC) -std=c11 -g $(CPPFLAGS) -c -o $@ $<

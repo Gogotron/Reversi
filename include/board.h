@@ -86,5 +86,6 @@ int board_print (const board_t* board, FILE* fd);
 size_t board_count_player_moves (board_t* board);
 bool board_is_move_valid (const board_t* board, const move_t move);
 bool board_play (board_t* board, const move_t move);
+move_t board_next_move (board_t* board);
 
 #endif /* BOARD_H */
