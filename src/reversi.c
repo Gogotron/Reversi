@@ -13,12 +13,13 @@
 static bool contest_mode = false;
 static bool verbose = false;
 
-/* Allocating this string for every function that uses it is redundant and
- * clunky. If, later on, functions were to produce errors without exiting the
- * program, this would still not be an issue, since an error message is stored,
- * printed, and never used again by a function, so this variable may be freely
- * rewritten afterwards by other functions. */
-static char errmsg[MAX_ERR_SIZE];
+
+_Noreturn static void parser_error (FILE* fd, board_t* board, char* errmsg) {
+  board_free (board);
+  fclose (fd);
+  fprintf (stderr, "error: %s\n", errmsg);
+  exit (EXIT_FAILURE);
+}
 
 
 static char discard_comment (FILE* fd) {
@@ -53,20 +54,15 @@ static disc_t read_player (FILE* fd) {
     ch = read_character (fd);
   } while (ch == '\n');
   if (ch ==  EOF) {
-    snprintf (errmsg, MAX_ERR_SIZE, "player is missing");
-    goto encountered_error;
+    parser_error (fd, NULL, "player is missing");
   }
 
   if (ch != BLACK_DISC && ch != WHITE_DISC) {
-    snprintf (errmsg, MAX_ERR_SIZE, "player is incorrect");
-    goto encountered_error;
+    char errmsg[MAX_ERR_SIZE];
+    snprintf (errmsg, MAX_ERR_SIZE, "invalid player character '%c'", ch);
+    parser_error (fd, NULL, errmsg);
   }
   return ch;
-
-  encountered_error:
-  fclose (fd);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
 }
 
 
@@ -76,8 +72,7 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
     ch = read_character (fd);
   } while (ch == '\n');
   if (ch == EOF) {
-    snprintf (errmsg, MAX_ERR_SIZE, "board is missing");
-    goto encountered_error;
+    parser_error (fd, NULL, "board is missing");
   }
 
   disc_t first_row[MAX_BOARD_SIZE];
@@ -92,23 +87,26 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
       case '\n':
         goto line_end;
       default:
-        snprintf (errmsg, MAX_ERR_SIZE, "wrong character");
-        goto encountered_error;
+        char errmsg[MAX_ERR_SIZE];
+        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row 0", ch);
+        parser_error (fd, NULL, errmsg);
     }
     ch = read_character (fd);
     if (ch == EOF) {
-      snprintf (errmsg, MAX_ERR_SIZE, "board only has 1 row");
-      goto encountered_error;
+      parser_error (fd, NULL, "board has only 1 row");
     }
   }
   if (ch != '\n') {
-    snprintf (errmsg, MAX_ERR_SIZE, "1st row has too many columns");
-    goto encountered_error;
+    parser_error (fd, NULL, "row 1 is too long");
   }
   line_end:
-  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE) {
-    snprintf (errmsg, MAX_ERR_SIZE, "invalid number of columns");
-    goto encountered_error;
+  if (size < MIN_BOARD_SIZE) {
+    parser_error (fd, NULL, "row 1 is too short");
+  }
+  if (size % 2 != 0) {
+    char errmsg[MAX_ERR_SIZE];
+    snprintf (errmsg, MAX_ERR_SIZE, "%ld is not a valid number of columns", size);
+    parser_error (fd, NULL, errmsg);
   }
 
   board_t* board = board_alloc (size, player);
@@ -117,11 +115,6 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
     board_set (board, first_row[column], 0, column);
 
   return board;
-
-  encountered_error:
-  fclose (fd);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
 }
 
 
@@ -131,57 +124,46 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
     ch = read_character (fd);
   } while (ch == '\n');
 
+  char errmsg[MAX_ERR_SIZE];
   for (size_t column = 0; column < board_size (board); column++) {
     switch (ch) {
       case EOF:
-        snprintf (errmsg, MAX_ERR_SIZE, "not enough rows");
-        goto encountered_error;
-      case '\n':
-        if (column != 0) {
-          snprintf (errmsg, MAX_ERR_SIZE, "row is too short");
-          goto encountered_error;
+        if (column == 0) {
+          snprintf (errmsg, MAX_ERR_SIZE, "board is missing %ld row(s)", board_size (board) - row);
+          parser_error (fd, board, errmsg);
         }
-        break;
+        /* FALLTHROUGH */
+      case '\n':
+        snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
+        parser_error (fd, board, errmsg);
       case BLACK_DISC:
       case WHITE_DISC:
       case EMPTY_DISC:
         board_set (board, ch, row, column);
         break;
       default:
-        snprintf (errmsg, MAX_ERR_SIZE, "invalid char");
-        goto encountered_error;
+        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row %ld", ch, row);
+        parser_error (fd, board, errmsg);
     }
     ch = read_character (fd);
   }
   if ( ch != '\n' && ch != EOF) {
-    snprintf (errmsg, MAX_ERR_SIZE, "row is too long");
-    goto encountered_error;
+    snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too long", row);
+    parser_error (fd, board, errmsg);
   }
-  return;
-
-  encountered_error:
-  board_free (board);
-  fclose (fd);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
 }
 
 
 static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
-  board_t* board = NULL;
 
   if (fd == NULL) {
-    snprintf (errmsg, MAX_ERR_SIZE, "could not open file");
-    goto encountered_error_no_board;
+    parser_error (fd, NULL, "could not open file");
   }
 
   disc_t player = read_player (fd);
-  board = read_first_row (fd, player);
-  if (board == NULL) {
-    snprintf (errmsg, MAX_ERR_SIZE, "out of memory");
-    goto encountered_error;
-  }
+  board_t* board = read_first_row (fd, player);
+  if (board == NULL) goto no_memory;
   size_t size = board_size (board);
 
   for (size_t row = 1; row < size; row++)
@@ -192,19 +174,14 @@ static board_t* file_parser (const char* filename) {
     ch = read_character (fd);
   } while (ch == '\n');
   if (ch != EOF) {
-    snprintf (errmsg, MAX_ERR_SIZE, "too many lines");
-    goto encountered_error;
+    char errmsg[MAX_ERR_SIZE];
+    snprintf (errmsg, MAX_ERR_SIZE, "board has too many rows");
+    parser_error (fd, board, errmsg);
   }
 
+  no_memory:
   fclose (fd);
   return board;
-
-  encountered_error:
-  board_free (board);
-  encountered_error_no_board:
-  fclose (fd);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
 }
 
 
@@ -296,7 +273,7 @@ int main (int argc, char* argv[]) {
   } else {
     board = board_init (board_size);
   }
-  if (board == NULL) err (EXIT_FAILURE, "our of memory");
+  if (board == NULL) err (EXIT_FAILURE, "out of memory");
   board_print (board, stdout);
   board_free (board);
 
