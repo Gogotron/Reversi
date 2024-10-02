@@ -152,13 +152,17 @@ static void update_moves (board_t* board) {
       player = &(board->white);
       opponent = &(board->black);
       break;
+    case EMPTY_DISC:
+      board->move = 0;
+      return;
     default:
       board_free (board);
       err (EXIT_FAILURE, "invalid board player");
   }
 
   board->move = compute_moves (board->size, *player, *opponent);
-  if ((board->black | board->white) == board_area[board->size / 2 - 1])
+  if ((board->black | board->white) == board_area[board->size / 2 - 1]
+      || board->black == 0 || board->white == 0)
     board->player = EMPTY_DISC;
 }
 
@@ -200,11 +204,7 @@ board_t* board_init (const size_t size) {
   board->black = shift_east(size, top_left) | shift_south(size, top_left);
   board->white = top_left | shift_se (size, top_left);
 
-  /* We don't need to call `update_moves` since we already know the player and
-   * the opponent. We can skip the switch in `update_moves`. */
-  board->move = compute_moves (board->size, board->black, board->white);
-  if ((board->black | board->white) == board_area[board->size / 2 - 1])
-    board->player = EMPTY_DISC;
+  update_moves (board);
 
   return board;
 }
@@ -277,6 +277,7 @@ void board_set (board_t* board, const disc_t disc,
     case HINT_DISC:
       err (EXIT_FAILURE, "setting HINT_DISC is undefined");
   }
+  update_moves (board);
 }
 
 
@@ -348,6 +349,8 @@ int board_print (const board_t* board, FILE* fd) {
 
 
 bool board_is_move_valid (const board_t* board, const move_t move) {
+  if (board == NULL || move.row >= board->size || move.column >= board->size)
+    return false;
   bitboard_t mask = set_bitboard(board->size, move.row, move.column);
   return (board->move & mask) != 0;
 }
@@ -385,14 +388,12 @@ bool board_play (board_t* board, const move_t move) {
   *player |= move_mask | flipped;
   *opponent &= ~flipped;
 
-  board->move = compute_moves (board->size, *player, *opponent);
-
-  if ((board->black | board->white) == board_area[board->size / 2 - 1])
-    board->player = EMPTY_DISC;
-  else if (board->player == BLACK_DISC)
+  if (board->player == BLACK_DISC)
     board->player = WHITE_DISC;
   else
     board->player = BLACK_DISC;
+
+  update_moves (board);
 
   return true;
 }
