@@ -407,7 +407,20 @@ bool board_play (board_t* board, const move_t move) {
 }
 
 
+static unsigned int log_2 (bitboard_t bitboard) {
+  unsigned int log = 0;
+  while (bitboard >>= 1) {
+    log++;
+  }
+  return log;
+}
+
+
 move_t board_next_move (board_t* board) {
-  move_t move = { 0, 0 };
+  if (board->next_move == 0)
+    board->next_move = board->move;
+  unsigned int exp = log_2 (board->next_move);
+  board->next_move &= ~((bitboard_t) 1 << exp);
+  move_t move = { exp / (board->size + 1), exp % (board->size + 1) };
   return move;
 }
