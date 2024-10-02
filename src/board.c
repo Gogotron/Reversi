@@ -161,6 +161,10 @@ static void update_moves (board_t* board) {
   }
 
   board->move = compute_moves (board->size, *player, *opponent);
+}
+
+
+static void update_player (board_t* board) {
   if ((board->black | board->white) == board_area[board->size / 2 - 1]
       || board->black == 0 || board->white == 0)
     board->player = EMPTY_DISC;
@@ -205,6 +209,7 @@ board_t* board_init (const size_t size) {
   board->white = top_left | shift_se (size, top_left);
 
   update_moves (board);
+  update_player (board);
 
   return board;
 }
@@ -379,6 +384,8 @@ bool board_play (board_t* board, const move_t move) {
   bitboard_t flipped = 0;
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
     bitboard_t line = shifts[dir] (board->size, move_mask);
+    if (line == 0) continue;
+
     while ((line & ~*opponent) == 0) {
       line |= shifts[dir] (board->size, line);
     }
@@ -394,10 +401,13 @@ bool board_play (board_t* board, const move_t move) {
     board->player = BLACK_DISC;
 
   update_moves (board);
+  update_player (board);
 
   return true;
 }
 
 
 move_t board_next_move (board_t* board) {
+  move_t move = { 0, 0 };
+  return move;
 }
