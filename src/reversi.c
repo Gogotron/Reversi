@@ -70,7 +70,7 @@ UNUSED static disc_t read_player (FILE* fd) {
 }
 
 
-static board_t* read_first_row (FILE* fd, const disc_t player) {
+UNUSED static board_t* read_first_row (FILE* fd, const disc_t player) {
   char ch;
   do { /* Ignore all empty lines */
     ch = read_character (fd);
@@ -179,18 +179,21 @@ static board_t* file_parser (const char* filename) {
       continue;
     }
     switch (ch) {
+      case '#':
+        comment = true;
+        break;
+
       case ' ':
       case '\t':
       case '\n':
         continue;
         break;
-      case '#':
-        comment = true;
-        break;
+
       case BLACK_DISC:
       case WHITE_DISC:
         player = ch;
         break;
+
       default:
         char errmsg[MAX_ERR_SIZE];
         snprintf (errmsg, MAX_ERR_SIZE, "invalid player character '%c'", ch);
@@ -200,9 +203,54 @@ static board_t* file_parser (const char* filename) {
   if (ch == EOF)
     parser_error (fd, NULL, "player is missing");
 
-  board_t* board = read_first_row (fd, player);
+  size_t size = 0;
+  disc_t first_row[MAX_BOARD_SIZE];
+  while ((ch = getc (fd)) != EOF
+      && size < MAX_BOARD_SIZE
+      && !(ch == '\n' && size > 0)) {
+    if (comment == true) {
+      if (ch == '\n')
+        comment = false;
+      continue;
+    }
+    switch (ch) {
+      case '#':
+        comment = true;
+        break;
+      case ' ':
+      case '\t':
+      case '\n':
+        continue;
+        break;
+
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        first_row[size] = ch;
+        size++;
+        break;
+
+      default:
+        char errmsg[MAX_ERR_SIZE];
+        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row 0", ch);
+        parser_error (fd, NULL, errmsg);
+    }
+  }
+  if (ch == EOF)
+    parser_error (fd, NULL, "board has only 1 row");
+  if (ch != '\n')
+    parser_error (fd, NULL, "row 0 is too long");
+  if (size < MIN_BOARD_SIZE)
+    parser_error (fd, NULL, "row 0 is too short");
+  if (size % 2 != 0) {
+    char errmsg[MAX_ERR_SIZE];
+    snprintf (errmsg, MAX_ERR_SIZE, "%ld is not a valid number of columns", size);
+    parser_error (fd, NULL, errmsg);
+  }
+  board_t* board = board_alloc (size, player);
   if (board == NULL) goto no_memory;
-  size_t size = board_size (board);
+  for (size_t column = 0; column < size; column++)
+    board_set (board, first_row[column], 0, column);
 
   for (size_t row = 1; row < size; row++)
     read_row (fd, board, row);
