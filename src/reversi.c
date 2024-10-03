@@ -20,12 +20,12 @@ static void usage (void) {
 
 int main (int argc, char* argv[]) {
   int optc;
-  const char* opts = "s:b:w:cvVh";
+  const char* opts = "s:b::w::cvVh";
 
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
-    { "black-ai", required_argument, NULL, 'b' },
-    { "white-ai", required_argument, NULL, 'w' },
+    { "black-ai", optional_argument, NULL, 'b' },
+    { "white-ai", optional_argument, NULL, 'w' },
     { "contest",  no_argument,       NULL, 'c' },
     { "verbose",  no_argument,       NULL, 'v' },
     { "version",  no_argument,       NULL, 'V' },
@@ -48,6 +48,7 @@ int main (int argc, char* argv[]) {
         break;
 
       case 'b': /* black AI */
+        if (optarg == 0) break;
         black_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
@@ -56,6 +57,7 @@ int main (int argc, char* argv[]) {
         break;
 
       case 'w': /* white AI */
+        if (optarg == 0) break;
         white_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
