@@ -70,14 +70,6 @@ static board_t* file_parser (const char* filename) {
       comment = false;
     }
     switch (ch) {
-      case EOF:
-        if (column == 0) {
-          fclose (fd);
-          errx (EXIT_FAILURE, "error: board is missing");
-        }
-        fclose (fd);
-        errx (EXIT_FAILURE, "error: board has only 1 row");
-
       case '#':
         comment = true;
         break;
@@ -86,6 +78,14 @@ static board_t* file_parser (const char* filename) {
       case '\t':
         continue;
         break;
+
+      case EOF:
+        if (column == 0) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board is missing");
+        }
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: board has only 1 row");
 
       case '\n':
         if (column == 0)
