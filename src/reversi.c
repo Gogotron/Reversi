@@ -16,19 +16,10 @@
 static bool verbose = false;
 
 
-_Noreturn static void parser_error (FILE* fd, board_t* board, char* errmsg) {
-  board_free (board);
-  fclose (fd);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
-}
-
-
 static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
-
   if (fd == NULL)
-    parser_error (fd, NULL, "could not open file");
+    errx (EXIT_FAILURE, "could not open file");
 
   /* Read player */
   disc_t player = EMPTY_DISC;
@@ -43,7 +34,8 @@ static board_t* file_parser (const char* filename) {
     }
     switch (ch) {
       case EOF:
-        parser_error (fd, NULL, "player is missing");
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: player is missing");
 
       case '#':
         comment = true;
@@ -61,17 +53,15 @@ static board_t* file_parser (const char* filename) {
         break;
 
       default:
-        char errmsg[MAX_ERR_SIZE];
-        snprintf (errmsg, MAX_ERR_SIZE, "invalid player character '%c'", ch);
-        parser_error (fd, NULL, errmsg);
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: invalid player character '%c'", ch);
     }
   } while (ch != EOF && player == EMPTY_DISC);
 
   /* Read first row to determine size */
-  char errmsg[MAX_ERR_SIZE];
+  disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
   size_t row = 0;
   size_t column = 0;
-  disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
   do {
     ch = getc (fd);
     if (comment == true) {
@@ -82,9 +72,11 @@ static board_t* file_parser (const char* filename) {
     switch (ch) {
       case EOF:
         if (column == 0) {
-          parser_error (fd, NULL, "board is missing");
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board is missing");
         }
-        parser_error (fd, NULL, "board has only 1 row");
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: board has only 1 row");
 
       case '#':
         comment = true;
@@ -99,12 +91,12 @@ static board_t* file_parser (const char* filename) {
         if (column == 0)
           continue;
         if (column < MIN_BOARD_SIZE) {
-          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
-          parser_error (fd, NULL, errmsg);
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too short", row);
         }
         if (column % 2 != 0) {
-          snprintf (errmsg, MAX_ERR_SIZE, "%ld is not a valid number of columns", column);
-          parser_error (fd, NULL, errmsg);
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: %ld is not a valid number of columns", column);
         }
         break;
 
@@ -112,16 +104,16 @@ static board_t* file_parser (const char* filename) {
       case WHITE_DISC:
       case EMPTY_DISC:
         if (column == MAX_BOARD_SIZE) {
-          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too long", row);
-          parser_error (fd, NULL, errmsg);
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too long", row);
         }
         grid[row][column] = ch;
         column++;
         break;
 
       default:
-        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row 0", ch);
-        parser_error (fd, NULL, errmsg);
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: invalid character '%c' in row 0", ch);
     }
   } while (ch != EOF &&  !(ch == '\n' && column > 0));
 
@@ -154,10 +146,11 @@ static board_t* file_parser (const char* filename) {
         }
         if (row < size) {
           if (column < size) {
-            snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
-            parser_error (fd, NULL, errmsg);
+            fclose (fd);
+            errx (EXIT_FAILURE, "error: row %ld is too short", row);
           }
-          parser_error (fd, NULL, "board has too few rows");
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board has too few rows");
         }
         break;
 
@@ -165,8 +158,8 @@ static board_t* file_parser (const char* filename) {
         if (column == 0)
           continue;
         if (column < size) {
-          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
-          parser_error (fd, NULL, errmsg);
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too short", row);
         }
         column = 0;
         row++;
@@ -176,34 +169,34 @@ static board_t* file_parser (const char* filename) {
       case WHITE_DISC:
       case EMPTY_DISC:
         if (column == size) {
-          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too long", row);
-          parser_error (fd, NULL, errmsg);
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too long", row);
         }
         if (row == size) {
-          snprintf (errmsg, MAX_ERR_SIZE, "board has too many rows");
-          parser_error (fd, NULL, errmsg);
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board has too many rows");
         }
         grid[row][column] = ch;
         column++;
         break;
 
       default:
-        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row %ld", ch, row);
-        parser_error (fd, NULL, errmsg);
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: invalid character '%c' in row %ld", ch, row);
     }
   } while (ch != EOF);
 
   board_t* board = board_alloc (size, player);
-  if (board == NULL) goto close_file;
+  if (board == NULL) {
+    fclose (fd);
+    return NULL;
+  }
+
   for (size_t row = 0; row < size; row++)
     for (size_t column = 0; column < size; column++)
       board_set (board, grid[row][column], row, column);
 
   return board;
-
-  close_file:
-  fclose (fd);
-  return NULL;
 }
 
 
