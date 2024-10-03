@@ -23,6 +23,7 @@ board_t* board_alloc (const size_t size, const disc_t player) {
   board->player = player;
   board->board = malloc (size * sizeof (disc_t*));
   if (board->board == NULL) goto free_board;
+
   size_t i;
   for (i = 0; i < size; i++) {
     board->board[i] = malloc (size * sizeof (disc_t));
@@ -118,9 +119,11 @@ score_t board_score (const board_t* board) {
         case BLACK_DISC:
           score.black++;
           break;
+
         case WHITE_DISC:
           score.white++;
           break;
+
         default:
       }
   return score;

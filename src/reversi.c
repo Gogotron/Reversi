@@ -40,9 +40,11 @@ static char read_character (FILE* fd) {
     switch (ch) {
       case '#':
         return discard_comment (fd);
+
       case ' ':
       case '\t':
         break;
+
       default:
         return ch;
     }
@@ -86,8 +88,10 @@ static board_t* read_first_row (FILE* fd, const disc_t player) {
       case EMPTY_DISC:
         first_row[size] = ch;
         break;
+
       case '\n':
         goto line_end;
+
       default:
         char errmsg[MAX_ERR_SIZE];
         snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row 0", ch);
@@ -135,14 +139,17 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
           parser_error (fd, board, errmsg);
         }
         /* FALLTHROUGH */
+
       case '\n':
         snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
         parser_error (fd, board, errmsg);
+
       case BLACK_DISC:
       case WHITE_DISC:
       case EMPTY_DISC:
         board_set (board, ch, row, column);
         break;
+
       default:
         snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row %ld", ch, row);
         parser_error (fd, board, errmsg);
