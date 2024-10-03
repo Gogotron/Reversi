@@ -9,7 +9,6 @@
 #include <getopt.h>
 
 
-static bool contest_mode = false;
 static bool verbose = false;
 
 
@@ -37,7 +36,7 @@ int main (int argc, char* argv[]) {
   size_t board_size = 8;
   int black_tactic = 0;
   int white_tactic = 0;
-
+  bool contest_mode = false;
 
   while ((optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
@@ -47,6 +46,7 @@ int main (int argc, char* argv[]) {
         if (board_size < 2 || board_size > 10)
           usage ();
         break;
+
       case 'b': /* black AI */
         black_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
@@ -54,6 +54,7 @@ int main (int argc, char* argv[]) {
         if (black_tactic < 0 || black_tactic > 2)
           usage ();
         break;
+
       case 'w': /* white AI */
         white_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
@@ -61,17 +62,21 @@ int main (int argc, char* argv[]) {
         if (white_tactic < 0 || white_tactic > 2)
           usage ();
         break;
+
       case 'c': /* contest */
         contest_mode = true;
         break;
+
       case 'v': /* verbose */
         verbose = true;
         break;
+
       case 'V': /* version */
         printf ("reversi %d.%d.%d\n"
                 "This software allows to play the reversi game.\n",
                 VERSION, SUBVERSION, REVISION);
         exit (EXIT_SUCCESS);
+
       case 'h': /* help */
         fputs (
           "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
@@ -87,6 +92,7 @@ int main (int argc, char* argv[]) {
           "Tactics list: human (0), random (1), minimax (2)\n",
           stdout);
         exit (EXIT_SUCCESS);
+
       default:
         usage ();
     }
