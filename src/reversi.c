@@ -10,7 +10,9 @@
 #include <getopt.h>
 
 
-static bool contest_mode = false;
+#define UNUSED __attribute__((unused))
+
+
 static bool verbose = false;
 
 
@@ -185,20 +187,20 @@ static board_t* file_parser (const char* filename) {
 }
 
 
-static void usage (void) {
-  fputs ("Try `reversi --help' for more information.\n", stdout);
-  exit (EXIT_SUCCESS);
+static void invalid_argument (char* argument, char* option) {
+  fprintf (stderr, "invalid argument '%s' for option '%s'", argument, option);
+  exit (EXIT_FAILURE);
 }
 
 
 int main (int argc, char* argv[]) {
   int optc;
-  const char* opts = "s:b:w:cvVh";
+  const char* opts = "s:b::w::cvVh";
 
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
-    { "black-ai", required_argument, NULL, 'b' },
-    { "white-ai", required_argument, NULL, 'w' },
+    { "black-ai", optional_argument, NULL, 'b' },
+    { "white-ai", optional_argument, NULL, 'w' },
     { "contest",  no_argument,       NULL, 'c' },
     { "verbose",  no_argument,       NULL, 'v' },
     { "version",  no_argument,       NULL, 'V' },
@@ -209,40 +211,49 @@ int main (int argc, char* argv[]) {
   size_t board_size = DEFAULT_BOARD_SIZE;
   int black_tactic = 0;
   int white_tactic = 0;
-
+  /* UNUSED to avoid unnecessary compiler warnings, for now */
+  UNUSED bool contest_mode = false;
 
   while ((optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
         if (board_size < MIN_BOARD_SIZE || board_size > MAX_BOARD_SIZE)
-          usage ();
+          invalid_argument (optarg, "size");
         break;
+
       case 'b': /* black AI */
+        if (optarg == 0) break;
         black_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
         if (black_tactic < 0 || black_tactic > 2)
-          usage ();
+          invalid_argument (optarg, "black-ai");
         break;
+
       case 'w': /* white AI */
+        if (optarg == 0) break;
         white_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
         if (white_tactic < 0 || white_tactic > 2)
-          usage ();
+          invalid_argument (optarg, "white-ai");
         break;
+
       case 'c': /* contest */
         contest_mode = true;
         break;
+
       case 'v': /* verbose */
         verbose = true;
         break;
+
       case 'V': /* version */
         printf ("reversi %d.%d.%d\n"
                 "This software allows to play the reversi game.\n",
                 VERSION, SUBVERSION, REVISION);
-        exit (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
+
       case 'h': /* help */
         fputs (
           "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
@@ -257,9 +268,11 @@ int main (int argc, char* argv[]) {
           "\n"
           "Tactics list: human (0), random (1), minimax (2)\n",
           stdout);
-        exit (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
+
       default:
-        usage ();
+        fputs ("Try `reversi --help' for more information.\n", stderr);
+        return EXIT_FAILURE;
     }
   }
 
