@@ -12,9 +12,9 @@
 static bool verbose = false;
 
 
-static void usage (void) {
-  fputs ("Try `reversi --help' for more information.\n", stdout);
-  exit (EXIT_SUCCESS);
+static void invalid_argument (char* argument, char* option) {
+  fprintf (stderr, "invalid argument '%s' for option '%s'", argument, option);
+  exit (EXIT_FAILURE);
 }
 
 
@@ -44,7 +44,7 @@ int main (int argc, char* argv[]) {
         board_size = atoi (optarg) * 2;
         /* "Magic numbers" 2 and 10 become macros in the next homework */
         if (board_size < 2 || board_size > 10)
-          usage ();
+          invalid_argument (optarg, "size");
         break;
 
       case 'b': /* black AI */
@@ -53,7 +53,7 @@ int main (int argc, char* argv[]) {
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
         if (black_tactic < 0 || black_tactic > 2)
-          usage ();
+          invalid_argument (optarg, "black-ai");
         break;
 
       case 'w': /* white AI */
@@ -62,7 +62,7 @@ int main (int argc, char* argv[]) {
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
         if (white_tactic < 0 || white_tactic > 2)
-          usage ();
+          invalid_argument (optarg, "white-ai");
         break;
 
       case 'c': /* contest */
@@ -77,7 +77,7 @@ int main (int argc, char* argv[]) {
         printf ("reversi %d.%d.%d\n"
                 "This software allows to play the reversi game.\n",
                 VERSION, SUBVERSION, REVISION);
-        exit (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
 
       case 'h': /* help */
         fputs (
@@ -93,10 +93,11 @@ int main (int argc, char* argv[]) {
           "\n"
           "Tactics list: human (0), random (1), minimax (2)\n",
           stdout);
-        exit (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
 
       default:
-        usage ();
+        fputs ("Try `reversi --help' for more information.\n", stderr);
+        return EXIT_FAILURE;
     }
   }
 
