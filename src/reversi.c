@@ -52,7 +52,7 @@ static char read_character (FILE* fd) {
 }
 
 
-static disc_t read_player (FILE* fd) {
+UNUSED static disc_t read_player (FILE* fd) {
   char ch;
   do { /* Ignore all empty lines */
     ch = read_character (fd);
@@ -166,11 +166,40 @@ static void read_row (FILE* fd, board_t* board, const size_t row) {
 static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
 
-  if (fd == NULL) {
+  if (fd == NULL)
     parser_error (fd, NULL, "could not open file");
-  }
 
-  disc_t player = read_player (fd);
+  disc_t player = EMPTY_DISC;
+  bool comment = false;
+  char ch;
+  while (player == EMPTY_DISC && (ch = getc (fd)) != EOF) {
+    if (comment == true) {
+      if (ch == '\n')
+        comment = false;
+      continue;
+    }
+    switch (ch) {
+      case ' ':
+      case '\t':
+      case '\n':
+        continue;
+        break;
+      case '#':
+        comment = true;
+        break;
+      case BLACK_DISC:
+      case WHITE_DISC:
+        player = ch;
+        break;
+      default:
+        char errmsg[MAX_ERR_SIZE];
+        snprintf (errmsg, MAX_ERR_SIZE, "invalid player character '%c'", ch);
+        parser_error (fd, NULL, errmsg);
+    }
+  }
+  if (ch == EOF)
+    parser_error (fd, NULL, "player is missing");
+
   board_t* board = read_first_row (fd, player);
   if (board == NULL) goto no_memory;
   size_t size = board_size (board);
@@ -178,7 +207,6 @@ static board_t* file_parser (const char* filename) {
   for (size_t row = 1; row < size; row++)
     read_row (fd, board, row);
 
-  char ch;
   do { /* Ignore all empty lines */
     ch = read_character (fd);
   } while (ch == '\n');
