@@ -9,6 +9,9 @@
 #include <getopt.h>
 
 
+#define UNUSED __attribute__((unused))
+
+
 static bool verbose = false;
 
 
@@ -36,7 +39,8 @@ int main (int argc, char* argv[]) {
   size_t board_size = 8;
   int black_tactic = 0;
   int white_tactic = 0;
-  bool contest_mode = false;
+  /* UNUSED to avoid unnecessary compiler warnings, for now */
+  UNUSED bool contest_mode = false;
 
   while ((optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
