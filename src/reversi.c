@@ -207,61 +207,69 @@ static board_t* file_parser (const char* filename) {
   } while (player == EMPTY_DISC && ch != EOF);
 
   /* Read first row to determine size */
-  size_t size = 0;
-  disc_t first_row[MAX_BOARD_SIZE];
-  while ((ch = getc (fd)) != EOF
-      && size < MAX_BOARD_SIZE
-      && !(ch == '\n' && size > 0)) {
+  char errmsg[MAX_ERR_SIZE];
+  size_t row = 0;
+  size_t column = 0;
+  disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
+  do {
+    ch = getc (fd);
     if (comment == true) {
-      if (ch != '\n')
+      if (!(ch == '\n' || ch == EOF))
         continue;
       comment = false;
     }
     switch (ch) {
+      case EOF:
+        parser_error (fd, NULL, "board has only 1 row");
+
       case '#':
         comment = true;
         break;
 
       case ' ':
       case '\t':
-      case '\n':
         continue;
+        break;
+
+      case '\n':
+        if (column == 0)
+          continue;
+        if (column < MIN_BOARD_SIZE) {
+          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
+          parser_error (fd, NULL, errmsg);
+        }
+        if (column % 2 != 0) {
+          snprintf (errmsg, MAX_ERR_SIZE, "%ld is not a valid number of columns", column);
+          parser_error (fd, NULL, errmsg);
+        }
         break;
 
       case BLACK_DISC:
       case WHITE_DISC:
       case EMPTY_DISC:
-        first_row[size] = ch;
-        size++;
+        if (column == MAX_BOARD_SIZE) {
+          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too long", row);
+          parser_error (fd, NULL, errmsg);
+        }
+        grid[row][column] = ch;
+        column++;
         break;
 
       default:
-        char errmsg[MAX_ERR_SIZE];
         snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row 0", ch);
         parser_error (fd, NULL, errmsg);
     }
-  }
-  if (ch == EOF)
-    parser_error (fd, NULL, "board has only 1 row");
-  if (ch != '\n')
-    parser_error (fd, NULL, "row 0 is too long");
-  if (size < MIN_BOARD_SIZE)
-    parser_error (fd, NULL, "row 0 is too short");
-  if (size % 2 != 0) {
-    char errmsg[MAX_ERR_SIZE];
-    snprintf (errmsg, MAX_ERR_SIZE, "%ld is not a valid number of columns", size);
-    parser_error (fd, NULL, errmsg);
-  }
+  } while (ch != EOF &&  !(ch == '\n' && column > 0));
+
+  size_t size = column;
   board_t* board = board_alloc (size, player);
   if (board == NULL) goto no_memory;
   for (size_t column = 0; column < size; column++)
-    board_set (board, first_row[column], 0, column);
-
+    board_set (board, grid[row][column], 0, column);
 
   /* Read rest of board */
-  char errmsg[MAX_ERR_SIZE];
-  size_t row = 1;
-  size_t column = 0;
+  column = 0;
+  row++;
   do {
     ch = getc (fd);
     if (comment == true) {
