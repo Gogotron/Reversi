@@ -124,7 +124,7 @@ UNUSED static board_t* read_first_row (FILE* fd, const disc_t player) {
 }
 
 
-static void read_row (FILE* fd, board_t* board, const size_t row) {
+UNUSED static void read_row (FILE* fd, board_t* board, const size_t row) {
   char ch;
   do { /* Ignore all empty lines */
     ch = read_character (fd);
@@ -203,6 +203,7 @@ static board_t* file_parser (const char* filename) {
   if (ch == EOF)
     parser_error (fd, NULL, "player is missing");
 
+  /* Read first row to determine size */
   size_t size = 0;
   disc_t first_row[MAX_BOARD_SIZE];
   while ((ch = getc (fd)) != EOF
@@ -217,6 +218,7 @@ static board_t* file_parser (const char* filename) {
       case '#':
         comment = true;
         break;
+
       case ' ':
       case '\t':
       case '\n':
@@ -252,17 +254,58 @@ static board_t* file_parser (const char* filename) {
   for (size_t column = 0; column < size; column++)
     board_set (board, first_row[column], 0, column);
 
-  for (size_t row = 1; row < size; row++)
-    read_row (fd, board, row);
 
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch != EOF) {
-    char errmsg[MAX_ERR_SIZE];
-    snprintf (errmsg, MAX_ERR_SIZE, "board has too many rows");
-    parser_error (fd, board, errmsg);
+  char errmsg[MAX_ERR_SIZE];
+  size_t row = 0;
+  size_t column = 0;
+  while ((ch = getc (fd)) != EOF) {
+    if (comment == true) {
+      if (ch == '\n')
+        comment = false;
+      continue;
+    }
+    switch (ch) {
+      case '#':
+        comment = true;
+        break;
+
+      case ' ':
+      case '\t':
+        continue;
+        break;
+      case '\n':
+        if (column == 0)
+          continue;
+        if (column < size) {
+          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
+          parser_error (fd, board, errmsg);
+        }
+        column = 0;
+        row++;
+        break;
+
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        if (column == size) {
+          snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too long", row);
+          parser_error (fd, board, errmsg);
+        }
+        if (row == size) {
+          snprintf (errmsg, MAX_ERR_SIZE, "board has too many rows");
+          parser_error (fd, board, errmsg);
+        }
+        board_set (board, ch, row, column);
+        column++;
+        break;
+
+      default:
+        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row %ld", ch, row);
+        parser_error (fd, board, errmsg);
+    }
   }
+
+  return board;
 
   no_memory:
   fclose (fd);
