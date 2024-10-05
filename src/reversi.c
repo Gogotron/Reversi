@@ -44,7 +44,6 @@ static board_t* file_parser (const char* filename) {
       case ' ':
       case '\t':
       case '\n':
-        continue;
         break;
 
       case BLACK_DISC:
@@ -76,7 +75,6 @@ static board_t* file_parser (const char* filename) {
 
       case ' ':
       case '\t':
-        continue;
         break;
 
       case EOF:
@@ -89,7 +87,7 @@ static board_t* file_parser (const char* filename) {
 
       case '\n':
         if (column == 0)
-          continue;
+          break;
         if (column < MIN_BOARD_SIZE) {
           fclose (fd);
           errx (EXIT_FAILURE, "error: row %ld is too short", row);
@@ -136,7 +134,6 @@ static board_t* file_parser (const char* filename) {
 
       case ' ':
       case '\t':
-        continue;
         break;
 
       case EOF:
@@ -156,7 +153,7 @@ static board_t* file_parser (const char* filename) {
 
       case '\n':
         if (column == 0)
-          continue;
+          break;
         if (column < size) {
           fclose (fd);
           errx (EXIT_FAILURE, "error: row %ld is too short", row);
