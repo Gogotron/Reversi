@@ -120,29 +120,6 @@ struct board_t {
 };
 
 
-static void update_moves (board_t* board) {
-  bitboard_t* player;
-  bitboard_t* opponent;
-  switch (board->player) {
-    case BLACK_DISC:
-      player = &(board->black);
-      opponent = &(board->white);
-      break;
-
-    case WHITE_DISC:
-      player = &(board->white);
-      opponent = &(board->black);
-      break;
-
-    default:
-      board->move = 0;
-      return;
-  }
-
-  board->move = compute_moves (board->size, *player, *opponent);
-}
-
-
 /* These numbers are those corresponding to a mask of the bits on the nxn
  * board, for different board sizes. For example, the first one, n=2, is 110110
  * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
