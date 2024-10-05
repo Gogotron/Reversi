@@ -168,6 +168,7 @@ board_t* board_init (const size_t size) {
   board->white = top_left | shift_se (size, top_left);
 
   board->move = compute_moves (board->size, board->black, board->white);
+  board->next_move = 0;
   if ((board->black | board->white) == board_surface[board->size / 2 - 1]
       || board->black == 0 || board->white == 0) /* these last 2 are impossible, to be removed */
     board->player = EMPTY_DISC;
@@ -214,14 +215,17 @@ void board_set_player (board_t* board, const disc_t player) {
   switch (player) {
     case BLACK_DISC:
       board->move = compute_moves (board->size, board->black, board->white);
+      board->next_move = 0;
       break;
 
     case WHITE_DISC:
       board->move = compute_moves (board->size, board->white, board->black);
+      board->next_move = 0;
       break;
 
     case EMPTY_DISC:
       board->move = 0;
+      board->next_move = 0;
       break;
 
     default:
@@ -258,18 +262,21 @@ void board_set (board_t* board, const disc_t disc,
       board->black |= mask;
       board->white &= ~mask;
       board->move = compute_moves (board->size, board->black, board->white);
+      board->next_move = 0;
       break;
 
     case WHITE_DISC:
       board->white |= mask;
       board->black &= ~mask;
       board->move = compute_moves (board->size, board->white, board->black);
+      board->next_move = 0;
       break;
 
     case EMPTY_DISC:
       board->white &= ~mask;
       board->black &= ~mask;
       board->move = 0;
+      board->next_move = 0;
       break;
 
     default:
@@ -349,6 +356,30 @@ int board_print (const board_t* board, FILE* fd) {
 }
 
 
+size_t board_count_player_moves (board_t* board) {
+  if (board == NULL)
+    return 0;
+
+  switch (board->player) {
+    case BLACK_DISC:
+      board->move = compute_moves (board->size, board->black, board->white);
+      board->next_move = 0;
+      break;
+
+    case WHITE_DISC:
+      board->move = compute_moves (board->size, board->white, board->black);
+      board->next_move = 0;
+      break;
+
+    default:
+      board->move = 0;
+      board->next_move = 0;
+      return 0;
+  }
+  return bitboard_popcount (board->move);
+}
+
+
 bool board_is_move_valid (const board_t* board, const move_t move) {
   if (board == NULL || move.row >= board->size || move.column >= board->size)
     return false;
@@ -359,6 +390,9 @@ bool board_is_move_valid (const board_t* board, const move_t move) {
 
 
 bool board_play (board_t* board, const move_t move) {
+  if (!board_is_move_valid (board, move))
+    return false;
+
   bitboard_t* player;
   bitboard_t* opponent;
   switch (board->player) {
@@ -375,9 +409,6 @@ bool board_play (board_t* board, const move_t move) {
     default:
       return false;
   }
-  board->move = compute_moves (board->size, *player, *opponent);
-  if (!board_is_move_valid (board, move))
-    return false;
 
   bitboard_t move_mask = set_bitboard (board->size, move.row, move.column);
   bitboard_t flipped = 0;
@@ -400,6 +431,7 @@ bool board_play (board_t* board, const move_t move) {
   else
     board->player = BLACK_DISC;
   board->move = compute_moves (board->size, *opponent, *player);
+  board->next_move = 0;
 
   if ((board->black | board->white) == board_surface[board->size / 2 - 1]
       || board->black == 0 || board->white == 0)
