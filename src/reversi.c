@@ -10,195 +10,165 @@
 #include <getopt.h>
 
 
-static bool contest_mode = false;
+#define UNUSED __attribute__((unused))
+
+
 static bool verbose = false;
-
-
-_Noreturn static void parser_error (FILE* fd, board_t* board, char* errmsg) {
-  board_free (board);
-  fclose (fd);
-  fprintf (stderr, "error: %s\n", errmsg);
-  exit (EXIT_FAILURE);
-}
-
-
-static char discard_comment (FILE* fd) {
-  char ch;
-  do {
-    ch = fgetc (fd);
-  } while (ch != '\n' && ch != EOF);
-  return ch;
-}
-
-
-static char read_character (FILE* fd) {
-  char ch;
-  while (true) {
-    ch = fgetc (fd);
-    switch (ch) {
-      case '#':
-        return discard_comment (fd);
-      case ' ':
-      case '\t':
-        break;
-      default:
-        return ch;
-    }
-  }
-}
-
-
-static disc_t read_player (FILE* fd) {
-  char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch ==  EOF) {
-    parser_error (fd, NULL, "player is missing");
-  }
-
-  if (ch != BLACK_DISC && ch != WHITE_DISC) {
-    char errmsg[MAX_ERR_SIZE];
-    snprintf (errmsg, MAX_ERR_SIZE, "invalid player character '%c'", ch);
-    parser_error (fd, NULL, errmsg);
-  }
-  return ch;
-}
-
-
-static board_t* read_first_row (FILE* fd, const disc_t player) {
-  char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch == EOF) {
-    parser_error (fd, NULL, "board is missing");
-  }
-
-  disc_t first_row[MAX_BOARD_SIZE];
-  size_t size;
-  for (size = 0; size < MAX_BOARD_SIZE; size++) {
-    switch (ch) {
-      case BLACK_DISC:
-      case WHITE_DISC:
-      case EMPTY_DISC:
-        first_row[size] = ch;
-        break;
-      case '\n':
-        goto line_end;
-      default:
-        char errmsg[MAX_ERR_SIZE];
-        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row 0", ch);
-        parser_error (fd, NULL, errmsg);
-    }
-    ch = read_character (fd);
-    if (ch == EOF) {
-      parser_error (fd, NULL, "board has only 1 row");
-    }
-  }
-  if (ch != '\n') {
-    parser_error (fd, NULL, "row 1 is too long");
-  }
-  line_end:
-  if (size < MIN_BOARD_SIZE) {
-    parser_error (fd, NULL, "row 1 is too short");
-  }
-  if (size % 2 != 0) {
-    char errmsg[MAX_ERR_SIZE];
-    snprintf (errmsg, MAX_ERR_SIZE, "%ld is not a valid number of columns", size);
-    parser_error (fd, NULL, errmsg);
-  }
-
-  board_t* board = board_alloc (size, player);
-  if (board == NULL) return NULL;
-  for (size_t column = 0; column < size; column++)
-    board_set (board, first_row[column], 0, column);
-
-  return board;
-}
-
-
-static void read_row (FILE* fd, board_t* board, const size_t row) {
-  char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-
-  char errmsg[MAX_ERR_SIZE];
-  for (size_t column = 0; column < board_size (board); column++) {
-    switch (ch) {
-      case EOF:
-        if (column == 0) {
-          snprintf (errmsg, MAX_ERR_SIZE, "board is missing %ld row(s)", board_size (board) - row);
-          parser_error (fd, board, errmsg);
-        }
-        /* FALLTHROUGH */
-      case '\n':
-        snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too short", row);
-        parser_error (fd, board, errmsg);
-      case BLACK_DISC:
-      case WHITE_DISC:
-      case EMPTY_DISC:
-        board_set (board, ch, row, column);
-        break;
-      default:
-        snprintf (errmsg, MAX_ERR_SIZE, "invalid character '%c' in row %ld", ch, row);
-        parser_error (fd, board, errmsg);
-    }
-    ch = read_character (fd);
-  }
-  if ( ch != '\n' && ch != EOF) {
-    snprintf (errmsg, MAX_ERR_SIZE, "row %ld is too long", row);
-    parser_error (fd, board, errmsg);
-  }
-}
 
 
 static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
+  if (fd == NULL)
+    errx (EXIT_FAILURE, "could not open file");
 
-  if (fd == NULL) {
-    parser_error (fd, NULL, "could not open file");
-  }
-
-  disc_t player = read_player (fd);
-  board_t* board = read_first_row (fd, player);
-  if (board == NULL) goto no_memory;
-  size_t size = board_size (board);
-
-  for (size_t row = 1; row < size; row++)
-    read_row (fd, board, row);
-
+  /* Read player */
+  disc_t player = EMPTY_DISC;
+  bool comment = false;
   char ch;
-  do { /* Ignore all empty lines */
-    ch = read_character (fd);
-  } while (ch == '\n');
-  if (ch != EOF) {
-    char errmsg[MAX_ERR_SIZE];
-    snprintf (errmsg, MAX_ERR_SIZE, "board has too many rows");
-    parser_error (fd, board, errmsg);
+  do {
+    ch = getc (fd);
+    if (comment == true) {
+      if (!(ch == '\n' || ch == EOF))
+        continue;
+      comment = false;
+    }
+    switch (ch) {
+      case '#':
+        comment = true;
+        break;
+
+      case ' ':
+      case '\t':
+      case '\n':
+        break;
+
+      case EOF:
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: player is missing");
+
+      case BLACK_DISC:
+      case WHITE_DISC:
+        player = ch;
+        break;
+
+      default:
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: invalid player character '%c'", ch);
+    }
+  } while (ch != EOF && player == EMPTY_DISC);
+
+  /* Read board */
+  disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
+  size_t row = 0;
+  size_t column = 0;
+  size_t size = MAX_BOARD_SIZE;
+  do {
+    ch = getc (fd);
+    if (comment == true) {
+      if (!(ch == '\n' || ch == EOF))
+        continue;
+      comment = false;
+    }
+    switch (ch) {
+      case '#':
+        comment = true;
+        break;
+
+      case ' ':
+      case '\t':
+        break;
+
+      case EOF:
+        if (row == 0) {
+          if (column == 0) {
+            fclose (fd);
+            errx (EXIT_FAILURE, "error: board is missing");
+          }
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board has only 1 row");
+        }
+        if (column == size) {
+          column = 0;
+          row++;
+        }
+        if (row < size) {
+          if (column > 0 && column < size) {
+            fclose (fd);
+            errx (EXIT_FAILURE, "error: row %ld is too short", row);
+          }
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board has too few rows");
+        }
+        break;
+
+      case '\n':
+        if (column == 0)
+          break;
+        if (column < MIN_BOARD_SIZE || (row != 0 && column < size)) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too short", row);
+        }
+        if (column % 2 != 0) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: %ld is not a valid number of columns",
+              column);
+        }
+        if (row == 0)
+          size = column;
+        column = 0;
+        row++;
+        break;
+
+      case BLACK_DISC:
+      case WHITE_DISC:
+      case EMPTY_DISC:
+        if (column >= MAX_BOARD_SIZE || column >= size) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too long", row);
+        }
+        if (row >= MAX_BOARD_SIZE || row >= size) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: board has too many rows");
+        }
+        grid[row][column] = ch;
+        column++;
+        break;
+
+      default:
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: invalid character '%c' in row %ld",
+            ch, row);
+    }
+  } while (ch != EOF);
+
+  board_t* board = board_alloc (size, player);
+  if (board == NULL) {
+    fclose (fd);
+    return NULL;
   }
 
-  no_memory:
-  fclose (fd);
+  for (size_t row = 0; row < size; row++)
+    for (size_t column = 0; column < size; column++)
+      board_set (board, grid[row][column], row, column);
+
   return board;
 }
 
 
-static void usage (void) {
-  fputs ("Try `reversi --help' for more information.\n", stdout);
-  exit (EXIT_SUCCESS);
+static void invalid_argument (char* argument, char* option) {
+  fprintf (stderr, "invalid argument '%s' for option '%s'", argument, option);
+  exit (EXIT_FAILURE);
 }
 
 
 int main (int argc, char* argv[]) {
   int optc;
-  const char* opts = "s:b:w:cvVh";
+  const char* opts = "s:b::w::cvVh";
 
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
-    { "black-ai", required_argument, NULL, 'b' },
-    { "white-ai", required_argument, NULL, 'w' },
+    { "black-ai", optional_argument, NULL, 'b' },
+    { "white-ai", optional_argument, NULL, 'w' },
     { "contest",  no_argument,       NULL, 'c' },
     { "verbose",  no_argument,       NULL, 'v' },
     { "version",  no_argument,       NULL, 'V' },
@@ -209,40 +179,49 @@ int main (int argc, char* argv[]) {
   size_t board_size = DEFAULT_BOARD_SIZE;
   int black_tactic = 0;
   int white_tactic = 0;
-
+  /* UNUSED to avoid unnecessary compiler warnings, for now */
+  UNUSED bool contest_mode = false;
 
   while ((optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
         if (board_size < MIN_BOARD_SIZE || board_size > MAX_BOARD_SIZE)
-          usage ();
+          invalid_argument (optarg, "size");
         break;
+
       case 'b': /* black AI */
+        if (optarg == 0) break;
         black_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
         if (black_tactic < 0 || black_tactic > 2)
-          usage ();
+          invalid_argument (optarg, "black-ai");
         break;
+
       case 'w': /* white AI */
+        if (optarg == 0) break;
         white_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
         if (white_tactic < 0 || white_tactic > 2)
-          usage ();
+          invalid_argument (optarg, "white-ai");
         break;
+
       case 'c': /* contest */
         contest_mode = true;
         break;
+
       case 'v': /* verbose */
         verbose = true;
         break;
+
       case 'V': /* version */
         printf ("reversi %d.%d.%d\n"
                 "This software allows to play the reversi game.\n",
                 VERSION, SUBVERSION, REVISION);
-        exit (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
+
       case 'h': /* help */
         fputs (
           "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
@@ -257,9 +236,11 @@ int main (int argc, char* argv[]) {
           "\n"
           "Tactics list: human (0), random (1), minimax (2)\n",
           stdout);
-        exit (EXIT_SUCCESS);
+        return EXIT_SUCCESS;
+
       default:
-        usage ();
+        fputs ("Try `reversi --help' for more information.\n", stderr);
+        return EXIT_FAILURE;
     }
   }
 

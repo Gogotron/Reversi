@@ -1,6 +1,6 @@
 #!/usr/bin/sh
 
-EXECUTABLE="../reversi"
+EXECUTABLE=../reversi
 
 if [ ! -f "${EXECUTABLE}" ]
 then
@@ -9,20 +9,20 @@ then
 fi
 
 failed_test=false
-for file in board_parser/*.pass
+for file in board_parser/*
 do
-	"${EXECUTABLE}" "${file}" 1> /dev/null || {
-		echo "Should have passed: ${file}"
+	"${EXECUTABLE}" "${file}" > /dev/null 2>&1
+	command_passed="$?"
+	[ "${file: -5}" = .pass ]
+	should_pass="$?"
+	if [ "${command_passed}" = "${should_pass}" ]
+	then
+		test_status=passed
+	else
+		test_status=failed
 		failed_test=true
-	}
+	fi
+	echo "Checking '$(basename "${file}")': (${test_status})"
 done
 
-for file in board_parser/*.fail
-do
-	"${EXECUTABLE}" "${file}" 2> /dev/null && {
-		echo "Should have failed: ${file}"
-		failed_test=true
-	}
-done
-
-exit $([ ${failed_test} == false ])
+exit $([ "${failed_test}" = "false" ])

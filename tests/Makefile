@@ -9,7 +9,9 @@ all: test
 test: file_parser bitboard
 
 file_parser:
-	@./test_parser.sh
+	@./test_parser.sh | \
+		sed 's/failed/\x1b[0;31mFAILED\x1b[m/' | \
+		sed 's/passed/\x1b[0;32mpassed\x1b[m/'
 
 bitboard: board_tests
 	@./board_tests
@@ -23,4 +25,4 @@ board_tests.o: board_tests.c $(INC_DIR)/board.h
 board.o:
 	$(MAKE) -C ../src $@
 
-.PHONY: all test board_parser bitboard
+.PHONY: all test file_parser bitboard

@@ -202,7 +202,8 @@ void board_free (board_t* board) {
 
 board_t* board_init (const size_t size) {
   board_t* board = board_alloc (size, BLACK_DISC);
-  if (board == NULL) return NULL;
+  if (board == NULL)
+    return NULL;
 
   bitboard_t top_left = set_bitboard (size, size / 2 - 1, size / 2 - 1);
   board->black = shift_east(size, top_left) | shift_south(size, top_left);
@@ -219,7 +220,8 @@ board_t* board_copy (const board_t* board) {
   if (board == NULL) return NULL;
 
   board_t* new_board = board_alloc (board->size, board->player);
-  if (new_board == NULL) return NULL;
+  if (new_board == NULL)
+    return NULL;
 
   new_board->black = board->black;
   new_board->white = board->white;
@@ -320,19 +322,20 @@ int board_print (const board_t* board, FILE* fd) {
   grid[0] = ' '; grid[1] = ' ';
   index += 2;
   for (size_t column = 0; column < size; column++) {
-    if (snprintf (grid + index, 3, " %c", (char) ('A' + column))
-        < 0) return -1;
+    if (snprintf (grid + index, 3, " %c", (char) ('A' + column)) < 0)
+      return -1;
     index += 2;
   }
   grid[index] = '\n';
   index++;
   for (size_t row = 0; row < size; row++) {
-    if (snprintf (grid + index, 3, "%2ld", row + 1)
-        < 0) return -1;
+    if (snprintf (grid + index, 3, "%2ld", row + 1) < 0)
+      return -1;
     index += 2;
     for (size_t column = 0; column < size; column++){
       if (snprintf (grid + index, 3, " %c", board_get (board, row, column))
-          < 0) return -1;
+          < 0)
+        return -1;
       index += 2;
     }
     grid[index] = '\n';
@@ -348,7 +351,8 @@ int board_print (const board_t* board, FILE* fd) {
       "\n"
       "Score: '%c' = %d, '%c' = %d\n",
       board->player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
-  if (chars_printed == EOF) return -1;
+  if (chars_printed == EOF)
+    return -1;
   return chars_printed;
 }
 
