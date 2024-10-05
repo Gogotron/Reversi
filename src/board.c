@@ -307,23 +307,21 @@ score_t board_score (const board_t* board) {
 }
 
 
-/* -------------------------------------------------------------------------
-   We first generate the board string, so that we may then write to `fd` the
-   current player, the board, and the score. This allows us to only call
-   `fprintf` once, making it trivial to return the number of written
-   characters.
-
-   The nxn-board is is written with an extra top row and an extra left column
-   for numeric indices, and the columns are 2 characters wide. Taking into
-   account the newline characters, we get that board must be held in a
-   character grid of height n+1 and width (n+1)*2+1, with one final character
-   available for the string terminator.
-
-   `snprintf` allows us to format the 2 character wide columns directly into
-   the `grid` string, while `index` keeps track of our position in `grid`. At
-   the same time, we must check its return value for negative numbers,
-   indicating an error.
-   ------------------------------------------------------------------------- */
+/* We first generate the board string, so that we may then write to `fd` the
+ * current player, the board, and the score. This allows us to only call
+ * `fprintf` once, making it trivial to return the number of written
+ * characters.
+ *
+ * The nxn-board is is written with an extra top row and an extra left column
+ * for numeric indices, and the columns are 2 characters wide. Taking into
+ * account the newline characters, we get that board must be held in a
+ * character grid of height n+1 and width (n+1)*2+1, with one final character
+ * available for the string terminator.
+ *
+ * `snprintf` allows us to format the 2 character wide columns directly into
+ * the `grid` string, while `index` keeps track of our position in `grid`. At
+ * the same time, we must check its return value for negative numbers,
+ * indicating an error. */
 int board_print (const board_t* board, FILE* fd) {
   if (board == NULL)
     return -1;
