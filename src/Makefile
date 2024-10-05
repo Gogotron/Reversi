@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -std=c11 -O2
 CPPFLAGS = -I$(INC_DIR)
 LDFLAGS = 
 
-all: reversi
+all: reversi board_tests
 
 reversi: reversi.o board.o
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ $(LDFLAGS)
@@ -13,6 +13,12 @@ reversi.o: reversi.c reversi.h $(INC_DIR)/board.h
 
 board.o: board.c $(INC_DIR)/board.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+
+board_tests: board_tests.o board.o
+	$(CC) -std=c11 -g -o $@ $^
+
+board_tests.o: board_tests.c $(INC_DIR)/board.h
+	$(CC) -std=c11 -g $(CPPFLAGS) -c -o $@ $<
 
 clean:
 	@rm -f *.o reversi

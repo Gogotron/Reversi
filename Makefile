@@ -3,14 +3,16 @@ EXE = reversi
 all: build
 
 build:
-	@cd src/ && $(MAKE)
-	@cp -f src/$(EXE) ./
+	@cd src && $(MAKE)
+	@cp -f src/$(EXE) .
+	@cp -f src/board_tests tests
 
 check: build
 	@cd tests && $(MAKE)
 
 clean:
-	@cd src/ && $(MAKE) clean
+	@cd src && $(MAKE) clean
+	@cd src && $(MAKE) clean
 	@rm -f $(EXE)
 
 help:
