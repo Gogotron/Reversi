@@ -71,13 +71,11 @@ static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
   shift_nw, shift_sw, shift_se, shift_ne };
 
 
-/* -------------------------------------------------------------------------
-   These numbers are those corresponding to a mask of the bits on the nxn
-   board, for different board sizes. For example, the first one, n=2, is 110110
-   (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
-   them into their base 2^64 representation. We only store the mask for valid
-   board sizes.
-   ------------------------------------------------------------------------- */
+/* These numbers are those corresponding to a mask of the bits on the nxn
+ * board, for different board sizes. For example, the first one, n=2, is 110110
+ * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
+ * them into their base 2^64 representation. We only store the mask for valid
+ * board sizes. */
 static bitboard_t board_area[5] = {
   0x1b,
   0x7bdef,
@@ -87,11 +85,9 @@ static bitboard_t board_area[5] = {
 };
 
 
-/* -------------------------------------------------------------------------
-   The SWAR algorithm for 64 bits, based on the implementation for 32 bits
-   found here:
-   https://www.playingwithpointers.com/blog/swar.html
-   ------------------------------------------------------------------------- */
+/* The SWAR algorithm for 64 bits, based on the implementation for 32 bits
+ * found here:
+ * https://www.playingwithpointers.com/blog/swar.html */
 static size_t swar64 (const uint64_t bits) {
   uint64_t i = bits - ((bits >> 1) & 0x5555555555555555);
   i = (i &  0x3333333333333333) + ((i >> 2)
@@ -101,11 +97,9 @@ static size_t swar64 (const uint64_t bits) {
 }
 
 
-/* -------------------------------------------------------------------------
-   It is possible to implement SWAR for `__int128`, but the resulting code is
-   inelegant and harder to read, due to the impossibility of declaring 128 bit
-   integer constants. The resulting assembly code is also slightly longer.
-   ------------------------------------------------------------------------- */
+/* It is possible to implement SWAR for `__int128`, but the resulting code is
+ * inelegant and harder to read, due to the impossibility of declaring 128 bit
+ * integer constants. The resulting assembly code is also slightly longer. */
 static size_t bitboard_popcount(const bitboard_t bitboard) {
   size_t upper = swar64 (bitboard >> 64);
   size_t lower = swar64 (bitboard);
@@ -148,13 +142,16 @@ static void update_moves (board_t* board) {
       player = &(board->black);
       opponent = &(board->white);
       break;
+
     case WHITE_DISC:
       player = &(board->white);
       opponent = &(board->black);
       break;
+
     case EMPTY_DISC:
       board->move = 0;
       return;
+
     default:
       board_free (board);
       err (EXIT_FAILURE, "invalid board player");
@@ -281,14 +278,17 @@ void board_set (board_t* board, const disc_t disc,
       board->black |= mask;
       board->white &= ~mask;
       break;
+
     case WHITE_DISC:
       board->white |= mask;
       board->black &= ~mask;
       break;
+
     case EMPTY_DISC:
       board->white &= ~mask;
       board->black &= ~mask;
       break;
+
     case HINT_DISC:
       err (EXIT_FAILURE, "setting HINT_DISC is undefined");
   }
@@ -386,10 +386,12 @@ bool board_play (board_t* board, const move_t move) {
       player = &(board->black);
       opponent = &(board->white);
       break;
+
     case WHITE_DISC:
       player = &(board->white);
       opponent = &(board->black);
       break;
+
     default:
       board_free (board);
       err (EXIT_FAILURE, "invalid board player");
@@ -399,7 +401,8 @@ bool board_play (board_t* board, const move_t move) {
   bitboard_t flipped = 0;
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
     bitboard_t line = shifts[dir] (board->size, move_mask);
-    if (line == 0) continue;
+    if (line == 0)
+      continue;
 
     while ((line & ~*opponent) == 0) {
       line |= shifts[dir] (board->size, line);
