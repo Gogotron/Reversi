@@ -1,0 +1,4 @@
+reversi
+src/reversi
+src/board_tests
+*.o
