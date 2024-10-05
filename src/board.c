@@ -154,10 +154,7 @@ score_t board_score (const board_t* board) {
    indicating an error.
    ------------------------------------------------------------------------- */
 int board_print (const board_t* board, FILE* fd) {
-  disc_t player = board_player (board);
   size_t size = board_size (board);
-  score_t score = board_score (board);
-
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
   size_t index = 0;
   grid[0] = ' '; grid[1] = ' ';
@@ -184,13 +181,15 @@ int board_print (const board_t* board, FILE* fd) {
   }
   grid[index] = '\0';
 
+  score_t score = board_score (board);
   int chars_printed = fprintf (fd,
       "'%c' player's turn.\n"
       "\n"
       "%s"
       "\n"
       "Score: '%c' = %d, '%c' = %d\n",
-      player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
+      board_player (board), grid,
+      BLACK_DISC, score.black, WHITE_DISC, score.white);
   if (chars_printed == EOF)
     return -1;
   return chars_printed;
