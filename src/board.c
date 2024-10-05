@@ -71,20 +71,6 @@ static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
   shift_nw, shift_sw, shift_se, shift_ne };
 
 
-/* These numbers are those corresponding to a mask of the bits on the nxn
- * board, for different board sizes. For example, the first one, n=2, is 110110
- * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
- * them into their base 2^64 representation. We only store the mask for valid
- * board sizes. */
-static bitboard_t board_area[5] = {
-  0x1b,
-  0x7bdef,
-  0x1fbf7efdfbf,
-  ((bitboard_t) 0x7f << 64) | 0xbfdfeff7fbfdfeff,
-  ((bitboard_t) 0x1ffbff7feffd << 64) | 0xffbff7feffdffbff,
-};
-
-
 /* The SWAR algorithm for 64 bits, based on the implementation for 32 bits
  * found here:
  * https://www.playingwithpointers.com/blog/swar.html */
@@ -148,37 +134,34 @@ static void update_moves (board_t* board) {
       opponent = &(board->black);
       break;
 
-    case EMPTY_DISC:
+    default:
       board->move = 0;
       return;
-
-    default:
-      board_free (board);
-      err (EXIT_FAILURE, "invalid board player");
   }
 
   board->move = compute_moves (board->size, *player, *opponent);
 }
 
 
-static void update_player (board_t* board) {
-  if ((board->black | board->white) == board_area[board->size / 2 - 1]
-      || board->black == 0 || board->white == 0)
-    board->player = EMPTY_DISC;
-}
-
-
-size_t board_count_player_moves (board_t* board) {
-  update_moves (board);
-  return bitboard_popcount (board->move);
-}
+/* These numbers are those corresponding to a mask of the bits on the nxn
+ * board, for different board sizes. For example, the first one, n=2, is 110110
+ * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
+ * them into their base 2^64 representation. We only store the mask for valid
+ * board sizes. */
+static bitboard_t board_surface[5] = {
+  0x1b,
+  0x7bdef,
+  0x1fbf7efdfbf,
+  ((bitboard_t) 0x7f << 64) | 0xbfdfeff7fbfdfeff,
+  ((bitboard_t) 0x1ffbff7feffd << 64) | 0xffbff7feffdffbff,
+};
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
   if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
     return NULL;
 
-  board_t* board = malloc ( sizeof (board_t));
+  board_t* board = malloc (sizeof (board_t));
   if (board == NULL)
     return NULL;
 
@@ -207,8 +190,10 @@ board_t* board_init (const size_t size) {
   board->black = shift_east(size, top_left) | shift_south(size, top_left);
   board->white = top_left | shift_se (size, top_left);
 
-  update_moves (board);
-  update_player (board);
+  board->move = compute_moves (board->size, board->black, board->white);
+  if ((board->black | board->white) == board_surface[board->size / 2 - 1]
+      || board->black == 0 || board->white == 0) /* these last 2 are impossible, to be removed */
+    board->player = EMPTY_DISC;
 
   return board;
 }
@@ -248,6 +233,23 @@ disc_t board_player (const board_t* board) {
 void board_set_player (board_t* board, const disc_t player) {
   if (board == NULL)
     return;
+
+  switch (player) {
+    case BLACK_DISC:
+      board->move = compute_moves (board->size, board->black, board->white);
+      break;
+
+    case WHITE_DISC:
+      board->move = compute_moves (board->size, board->white, board->black);
+      break;
+
+    case EMPTY_DISC:
+      board->move = 0;
+      break;
+
+    default:
+      return;
+  }
   board->player = player;
 }
 
@@ -272,27 +274,29 @@ void board_set (board_t* board, const disc_t disc,
     const size_t row, const size_t column) {
   if (board == NULL || row >= board->size || column >= board->size)
     return;
+
   bitboard_t mask = set_bitboard (board->size, row, column);
   switch (disc) {
     case BLACK_DISC:
       board->black |= mask;
       board->white &= ~mask;
+      board->move = compute_moves (board->size, board->black, board->white);
       break;
 
     case WHITE_DISC:
       board->white |= mask;
       board->black &= ~mask;
+      board->move = compute_moves (board->size, board->white, board->black);
       break;
 
     case EMPTY_DISC:
       board->white &= ~mask;
       board->black &= ~mask;
+      board->move = 0;
       break;
 
-    case HINT_DISC:
-      err (EXIT_FAILURE, "setting HINT_DISC is undefined");
+    default:
   }
-  update_moves (board);
 }
 
 
@@ -371,14 +375,13 @@ int board_print (const board_t* board, FILE* fd) {
 bool board_is_move_valid (const board_t* board, const move_t move) {
   if (board == NULL || move.row >= board->size || move.column >= board->size)
     return false;
+
   bitboard_t mask = set_bitboard(board->size, move.row, move.column);
   return (board->move & mask) != 0;
 }
 
 
 bool board_play (board_t* board, const move_t move) {
-  update_moves (board);
-  if (!board_is_move_valid (board, move)) return false;
   bitboard_t* player;
   bitboard_t* opponent;
   switch (board->player) {
@@ -393,9 +396,11 @@ bool board_play (board_t* board, const move_t move) {
       break;
 
     default:
-      board_free (board);
-      err (EXIT_FAILURE, "invalid board player");
+      return false;
   }
+  board->move = compute_moves (board->size, *player, *opponent);
+  if (!board_is_move_valid (board, move))
+    return false;
 
   bitboard_t move_mask = set_bitboard (board->size, move.row, move.column);
   bitboard_t flipped = 0;
@@ -417,9 +422,11 @@ bool board_play (board_t* board, const move_t move) {
     board->player = WHITE_DISC;
   else
     board->player = BLACK_DISC;
+  board->move = compute_moves (board->size, *opponent, *player);
 
-  update_moves (board);
-  update_player (board);
+  if ((board->black | board->white) == board_surface[board->size / 2 - 1]
+      || board->black == 0 || board->white == 0)
+    board->player = EMPTY_DISC;
 
   return true;
 }
@@ -435,10 +442,16 @@ static unsigned int log_2 (bitboard_t bitboard) {
 
 
 move_t board_next_move (board_t* board) {
+  move_t move = { 0, 0 };
+  if (board == NULL)
+    return move;
+
   if (board->next_move == 0)
     board->next_move = board->move;
+
   unsigned int exp = log_2 (board->next_move);
   board->next_move &= ~((bitboard_t) 1 << exp);
-  move_t move = { exp / (board->size + 1), exp % (board->size + 1) };
+  move.row = exp / (board->size + 1);
+  move.column = exp % (board->size + 1);
   return move;
 }
