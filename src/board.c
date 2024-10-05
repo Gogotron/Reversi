@@ -16,6 +16,9 @@ struct board_t {
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
+  if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
+    return NULL;
+
   board_t* board = malloc ( sizeof (board_t));
   if (board == NULL)
     return NULL;
@@ -41,7 +44,6 @@ board_t* board_alloc (const size_t size, const disc_t player) {
   free (board->board);
   free_board:
   free (board);
-  alloc_failed:
   return NULL;
 }
 
@@ -75,6 +77,9 @@ board_t* board_init (const size_t size) {
 
 
 board_t* board_copy (const board_t* board) {
+  if (board == NULL)
+    return NULL;
+
   board_t* new_board = board_alloc (board->size, board->player);
   if (new_board == NULL)
     return NULL;
@@ -88,37 +93,47 @@ board_t* board_copy (const board_t* board) {
 
 
 size_t board_size (const board_t* board) {
+  if (board == NULL)
+    return 0;
   return board->size;
 }
 
 
 disc_t board_player (const board_t* board) {
+  if (board == NULL)
+    return EMPTY_DISC;
   return board->player;
 }
 
 
 void board_set_player (board_t* board, const disc_t player) {
+  if (board == NULL)
+    return;
   board->player = player;
 }
 
 
 disc_t board_get (const board_t* board,
-                  const size_t row, const size_t column) {
-  if (row >= board->size || column >= board->size)
+    const size_t row, const size_t column) {
+  if (board == NULL || row >= board->size || column >= board->size)
     return EMPTY_DISC;
   return board->board[row][column];
 }
 
 
 void board_set (board_t* board, const disc_t disc,
-                const size_t row, const size_t column) {
-  if (row < board->size && column < board->size)
-    board->board[row][column] = disc;
+    const size_t row, const size_t column) {
+  if (board == NULL || row >= board->size || column >= board->size)
+    return;
+  board->board[row][column] = disc;
 }
 
 
 score_t board_score (const board_t* board) {
   score_t score = { 0, 0 };
+  if (board == NULL)
+    return score;
+
   for (size_t i = 0; i < board->size; i++)
     for (size_t j = 0; j < board->size; j++)
       switch (board->board[i][j]) {
@@ -154,6 +169,9 @@ score_t board_score (const board_t* board) {
    indicating an error.
    ------------------------------------------------------------------------- */
 int board_print (const board_t* board, FILE* fd) {
+  if (board == NULL)
+    return -1;
+
   size_t size = board_size (board);
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
   size_t index = 0;
