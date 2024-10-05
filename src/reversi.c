@@ -33,10 +33,6 @@ static board_t* file_parser (const char* filename) {
       comment = false;
     }
     switch (ch) {
-      case EOF:
-        fclose (fd);
-        errx (EXIT_FAILURE, "error: player is missing");
-
       case '#':
         comment = true;
         break;
@@ -45,6 +41,10 @@ static board_t* file_parser (const char* filename) {
       case '\t':
       case '\n':
         break;
+
+      case EOF:
+        fclose (fd);
+        errx (EXIT_FAILURE, "error: player is missing");
 
       case BLACK_DISC:
       case WHITE_DISC:
@@ -57,7 +57,7 @@ static board_t* file_parser (const char* filename) {
     }
   } while (ch != EOF && player == EMPTY_DISC);
 
-  /* Read first row to determine size */
+  /* Read board */
   disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
   size_t row = 0;
   size_t column = 0;
