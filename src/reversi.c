@@ -191,7 +191,8 @@ int main (int argc, char* argv[]) {
         break;
 
       case 'b': /* black AI */
-        if (optarg == 0) break;
+        if (optarg == 0)
+          break;
         black_tactic = atoi (optarg);
         /* This if statement will likely become more expressive in a future
          * homework, with no "magic numbers" 0 and 2 */
@@ -200,10 +201,11 @@ int main (int argc, char* argv[]) {
         break;
 
       case 'w': /* white AI */
-        if (optarg == 0) break;
+        if (optarg == 0)
+          break;
         white_tactic = atoi (optarg);
-        /* This if statement will likely become more expressive in a future
-         * homework, with no "magic numbers" 0 and 2 */
+        /* This if statement will likely become a switch statement on an enum
+         * of tactics in homework 4 or 5, with no "magic numbers" 0 and 2 */
         if (white_tactic < 0 || white_tactic > 2)
           invalid_argument (optarg, "white-ai");
         break;
