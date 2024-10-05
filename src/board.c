@@ -181,8 +181,9 @@ board_t* board_alloc (const size_t size, const disc_t player) {
   if (size % 2 != 0 || size < MIN_BOARD_SIZE || size > MAX_BOARD_SIZE)
     return NULL;
 
-  board_t* board = malloc (sizeof (board_t));
-  if (board == NULL) return NULL;
+  board_t* board = malloc ( sizeof (board_t));
+  if (board == NULL)
+    return NULL;
 
   board->size = size;
   board->player = player;
@@ -217,7 +218,8 @@ board_t* board_init (const size_t size) {
 
 
 board_t* board_copy (const board_t* board) {
-  if (board == NULL) return NULL;
+  if (board == NULL)
+    return NULL;
 
   board_t* new_board = board_alloc (board->size, board->player);
   if (new_board == NULL)
@@ -233,22 +235,28 @@ board_t* board_copy (const board_t* board) {
 
 
 size_t board_size (const board_t* board) {
+  if (board == NULL)
+    return 0;
   return board->size;
 }
 
 
 disc_t board_player (const board_t* board) {
+  if (board == NULL)
+    return EMPTY_DISC;
   return board->player;
 }
 
 
 void board_set_player (board_t* board, const disc_t player) {
+  if (board == NULL)
+    return;
   board->player = player;
 }
 
 
 disc_t board_get (const board_t* board,
-                  const size_t row, const size_t column) {
+    const size_t row, const size_t column) {
   if (board == NULL || row >= board->size || column >= board->size)
     return EMPTY_DISC;
 
@@ -264,7 +272,7 @@ disc_t board_get (const board_t* board,
 
 
 void board_set (board_t* board, const disc_t disc,
-                const size_t row, const size_t column) {
+    const size_t row, const size_t column) {
   if (board == NULL || row >= board->size || column >= board->size)
     return;
   bitboard_t mask = set_bitboard (board->size, row, column);
@@ -289,7 +297,10 @@ void board_set (board_t* board, const disc_t disc,
 
 
 score_t board_score (const board_t* board) {
-  score_t score;
+  score_t score = { 0, 0 };
+  if (board == NULL)
+    return score;
+
   score.black = bitboard_popcount (board->black);
   score.white = bitboard_popcount (board->white);
   return score;
@@ -314,7 +325,8 @@ score_t board_score (const board_t* board) {
    indicating an error.
    ------------------------------------------------------------------------- */
 int board_print (const board_t* board, FILE* fd) {
-  if (board == NULL) return -1;
+  if (board == NULL)
+    return -1;
 
   size_t size = board_size (board);
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
@@ -350,7 +362,8 @@ int board_print (const board_t* board, FILE* fd) {
       "%s"
       "\n"
       "Score: '%c' = %d, '%c' = %d\n",
-      board->player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
+      board_player (board), grid,
+      BLACK_DISC, score.black, WHITE_DISC, score.white);
   if (chars_printed == EOF)
     return -1;
   return chars_printed;
