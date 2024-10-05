@@ -92,7 +92,7 @@ static board_t* file_parser (const char* filename) {
           row++;
         }
         if (row < size) {
-          if (column < size) {
+          if (column > 0 && column < size) {
             fclose (fd);
             errx (EXIT_FAILURE, "error: row %ld is too short", row);
           }
@@ -104,22 +104,16 @@ static board_t* file_parser (const char* filename) {
       case '\n':
         if (column == 0)
           break;
-        if (row == 0) {
-          if (column < MIN_BOARD_SIZE) {
-            fclose (fd);
-            errx (EXIT_FAILURE, "error: row %ld is too short", row);
-          }
-          if (column % 2 != 0) {
-            fclose (fd);
-            errx (EXIT_FAILURE, "error: %ld is not a valid number of columns", column);
-          }
-          size = column;
-        } else {
-          if (column < size) {
-            fclose (fd);
-            errx (EXIT_FAILURE, "error: row %ld is too short", row);
-          }
+        if (column < MIN_BOARD_SIZE || (row != 0 && column < size)) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: row %ld is too short", row);
         }
+        if (column % 2 != 0) {
+          fclose (fd);
+          errx (EXIT_FAILURE, "error: %ld is not a valid number of columns", column);
+        }
+        if (row == 0)
+          size = column;
         column = 0;
         row++;
         break;
