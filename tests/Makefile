@@ -4,6 +4,8 @@ all: test
 test: file_parser
 
 file_parser:
-	@./test_parser.sh
+	@./test_parser.sh | \
+		sed 's/failed/\x1b[0;31mFAILED\x1b[m/' | \
+		sed 's/passed/\x1b[0;32mpassed\x1b[m/'
 
-.PHONY: all test board_parser
+.PHONY: all test file_parser
