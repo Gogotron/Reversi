@@ -110,7 +110,8 @@ static board_t* file_parser (const char* filename) {
         }
         if (column % 2 != 0) {
           fclose (fd);
-          errx (EXIT_FAILURE, "error: %ld is not a valid number of columns", column);
+          errx (EXIT_FAILURE, "error: %ld is not a valid number of columns",
+              column);
         }
         if (row == 0)
           size = column;
@@ -135,7 +136,8 @@ static board_t* file_parser (const char* filename) {
 
       default:
         fclose (fd);
-        errx (EXIT_FAILURE, "error: invalid character '%c' in row %ld", ch, row);
+        errx (EXIT_FAILURE, "error: invalid character '%c' in row %ld",
+            ch, row);
     }
   } while (ch != EOF);
 
