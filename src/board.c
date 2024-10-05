@@ -17,17 +17,20 @@ struct board_t {
 
 board_t* board_alloc (const size_t size, const disc_t player) {
   board_t* board = malloc ( sizeof (board_t));
-  if (board == NULL) goto alloc_failed;
+  if (board == NULL)
+    return NULL;
 
   board->size = size;
   board->player = player;
   board->board = malloc (size * sizeof (disc_t*));
-  if (board->board == NULL) goto free_board;
+  if (board->board == NULL)
+    goto free_board;
 
   size_t i;
   for (i = 0; i < size; i++) {
     board->board[i] = malloc (size * sizeof (disc_t));
-    if (board->board[i] == NULL) goto free_board_board;
+    if (board->board[i] == NULL)
+      goto free_board_board;
   }
   
   return board;
@@ -44,7 +47,8 @@ board_t* board_alloc (const size_t size, const disc_t player) {
 
 
 void board_free (board_t* board) {
-  if (board == NULL) return;
+  if (board == NULL)
+    return;
   for (size_t i = 0; i < board->size; i++)
     free (board->board[i]);
   free (board->board);
@@ -54,7 +58,8 @@ void board_free (board_t* board) {
 
 board_t* board_init (const size_t size) {
   board_t* board = board_alloc (size, BLACK_DISC);
-  if (board == NULL) return NULL;
+  if (board == NULL)
+    return NULL;
 
   for (size_t i = 0; i < size; i++)
     for (size_t j = 0; j < size; j++)
@@ -71,7 +76,8 @@ board_t* board_init (const size_t size) {
 
 board_t* board_copy (const board_t* board) {
   board_t* new_board = board_alloc (board->size, board->player);
-  if (new_board == NULL) return NULL;
+  if (new_board == NULL)
+    return NULL;
 
   for (size_t i = 0; i < board->size; i++)
     for (size_t j = 0; j < board->size; j++)
@@ -157,19 +163,20 @@ int board_print (const board_t* board, FILE* fd) {
   grid[0] = ' '; grid[1] = ' ';
   index += 2;
   for (size_t column = 0; column < size; column++) {
-    if (snprintf (grid + index, 3, " %c", (char) ('A' + column))
-        < 0) return -1;
+    if (snprintf (grid + index, 3, " %c", (char) ('A' + column)) < 0)
+      return -1;
     index += 2;
   }
   grid[index] = '\n';
   index++;
   for (size_t row = 0; row < size; row++) {
-    if (snprintf (grid + index, 3, "%2ld", row + 1)
-        < 0) return -1;
+    if (snprintf (grid + index, 3, "%2ld", row + 1) < 0)
+      return -1;
     index += 2;
     for (size_t column = 0; column < size; column++){
       if (snprintf (grid + index, 3, " %c", board_get (board, row, column))
-          < 0) return -1;
+          < 0)
+        return -1;
       index += 2;
     }
     grid[index] = '\n';
@@ -184,6 +191,7 @@ int board_print (const board_t* board, FILE* fd) {
       "\n"
       "Score: '%c' = %d, '%c' = %d\n",
       player, grid, BLACK_DISC, score.black, WHITE_DISC, score.white);
-  if (chars_printed == EOF) return -1;
+  if (chars_printed == EOF)
+    return -1;
   return chars_printed;
 }
