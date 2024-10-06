@@ -83,9 +83,20 @@ score_t board_score (const board_t* board);
 /* Prints the current state of the game */
 int board_print (const board_t* board, FILE* fd);
 
+
+/* Computes and counts the number of moves available t the current player */
 size_t board_count_player_moves (board_t* board);
+
+
+/* Checks if a given move can be executed by the current player of a board */
 bool board_is_move_valid (const board_t* board, const move_t move);
+
+
+/* Executes a given move on a board */
 bool board_play (board_t* board, const move_t move);
+
+
+/* Cycles through the available moves */
 move_t board_next_move (board_t* board);
 
 #endif /* BOARD_H */
