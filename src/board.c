@@ -260,26 +260,35 @@ void board_set (board_t* board, const disc_t disc,
     case BLACK_DISC:
       board->black |= mask;
       board->white &= ~mask;
-      board->move = compute_moves (board->size, board->black, board->white);
-      board->next_move = 0;
       break;
 
     case WHITE_DISC:
       board->white |= mask;
       board->black &= ~mask;
-      board->move = compute_moves (board->size, board->white, board->black);
-      board->next_move = 0;
       break;
 
     case EMPTY_DISC:
       board->white &= ~mask;
       board->black &= ~mask;
-      board->move = 0;
-      board->next_move = 0;
       break;
 
     default:
+      return;
   }
+
+  switch (board->player) {
+    case BLACK_DISC:
+      board->move = compute_moves (board->size, board->black, board->white);
+      break;
+
+    case WHITE_DISC:
+      board->move = compute_moves (board->size, board->white, board->black);
+      break;
+
+    default:
+      board->move = 0;
+  }
+  board->next_move = 0;
 }
 
 
