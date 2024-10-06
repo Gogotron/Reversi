@@ -214,22 +214,20 @@ void board_set_player (board_t* board, const disc_t player) {
   switch (player) {
     case BLACK_DISC:
       board->move = compute_moves (board->size, board->black, board->white);
-      board->next_move = 0;
       break;
 
     case WHITE_DISC:
       board->move = compute_moves (board->size, board->white, board->black);
-      board->next_move = 0;
       break;
 
     case EMPTY_DISC:
       board->move = 0;
-      board->next_move = 0;
       break;
 
     default:
       return;
   }
+  board->next_move = 0;
   board->player = player;
 }
 
