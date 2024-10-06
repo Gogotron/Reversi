@@ -169,8 +169,7 @@ board_t* board_init (const size_t size) {
 
   board->move = compute_moves (board->size, board->black, board->white);
   board->next_move = 0;
-  if ((board->black | board->white) == board_surface[board->size / 2 - 1]
-      || board->black == 0 || board->white == 0) /* these last 2 are impossible, to be removed */
+  if ((board->black | board->white) == board_surface[board->size / 2 - 1])
     board->player = EMPTY_DISC;
 
   return board;
