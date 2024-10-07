@@ -109,17 +109,6 @@ static bitboard_t compute_moves (const size_t size,
 }
 
 
-/* Internal board_t structure (hidden from the outside) */
-struct board_t {
-  size_t size;
-  disc_t player;
-  bitboard_t black;
-  bitboard_t white;
-  bitboard_t move;
-  bitboard_t next_move;
-};
-
-
 /* These numbers are those corresponding to a mask of the bits on the nxn
  * board, for different board sizes. For example, the first one, n=2, is 110110
  * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
@@ -131,6 +120,17 @@ static bitboard_t board_surface[5] = {
   0x1fbf7efdfbf,
   ((bitboard_t) 0x7f << 64) | 0xbfdfeff7fbfdfeff,
   ((bitboard_t) 0x1ffbff7feffd << 64) | 0xffbff7feffdffbff,
+};
+
+
+/* Internal board_t structure (hidden from the outside) */
+struct board_t {
+  size_t size;
+  disc_t player;
+  bitboard_t black;
+  bitboard_t white;
+  bitboard_t move;
+  bitboard_t next_move;
 };
 
 
