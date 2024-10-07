@@ -323,7 +323,8 @@ int board_print (const board_t* board, FILE* fd) {
   size_t size = board_size (board);
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
   size_t index = 0;
-  grid[0] = ' '; grid[1] = ' ';
+  grid[0] = ' ';
+  grid[1] = ' ';
   index += 2;
   for (size_t column = 0; column < size; column++) {
     if (snprintf (grid + index, 3, " %c", (char) ('A' + column)) < 0)
@@ -332,6 +333,7 @@ int board_print (const board_t* board, FILE* fd) {
   }
   grid[index] = '\n';
   index++;
+
   for (size_t row = 0; row < size; row++) {
     if (snprintf (grid + index, 3, "%2ld", row + 1) < 0)
       return -1;
@@ -369,12 +371,10 @@ size_t board_count_player_moves (board_t* board) {
   switch (board->player) {
     case BLACK_DISC:
       board->move = compute_moves (board->size, board->black, board->white);
-      board->next_move = 0;
       break;
 
     case WHITE_DISC:
       board->move = compute_moves (board->size, board->white, board->black);
-      board->next_move = 0;
       break;
 
     default:
@@ -382,6 +382,7 @@ size_t board_count_player_moves (board_t* board) {
       board->next_move = 0;
       return 0;
   }
+  board->next_move = 0;
   return bitboard_popcount (board->move);
 }
 
