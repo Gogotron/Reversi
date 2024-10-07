@@ -51,6 +51,7 @@ void board_free (board_t* board);
 /* Initialize all the squares of a new board as a starting game */
 board_t* board_init (const size_t size);
 
+
 /* Returns a copy of the given board. */
 board_t* board_copy (const board_t* board);
 
