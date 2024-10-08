@@ -242,8 +242,6 @@ disc_t board_get (const board_t* board,
     return BLACK_DISC;
   if (board->white & mask)
     return WHITE_DISC;
-  if (board->move & mask)
-    return HINT_DISC;
   return EMPTY_DISC;
 }
 
@@ -334,18 +332,27 @@ int board_print (const board_t* board, FILE* fd) {
   grid[index] = '\n';
   index++;
 
+  bitboard_t mask = 1;
   for (size_t row = 0; row < size; row++) {
     if (snprintf (grid + index, 3, "%2ld", row + 1) < 0)
       return -1;
     index += 2;
-    for (size_t column = 0; column < size; column++){
-      if (snprintf (grid + index, 3, " %c", board_get (board, row, column))
-          < 0)
+    for (size_t column = 0; column < size; column++) {
+      disc_t disc = EMPTY_DISC;
+      if (board->black & mask)
+        disc = BLACK_DISC;
+      else if (board->white & mask)
+        disc = WHITE_DISC;
+      else if (board->move & mask)
+        disc = HINT_DISC;
+      if (snprintf (grid + index, 3, " %c", disc) < 0)
         return -1;
       index += 2;
+      mask <<= 1;
     }
     grid[index] = '\n';
     index++;
+    mask <<= 1;
   }
   grid[index] = '\0';
 
