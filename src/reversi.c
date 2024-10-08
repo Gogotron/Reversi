@@ -16,6 +16,69 @@
 static bool verbose = false;
 
 
+UNUSED static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
+    board_t* board) {
+  char* black_strategy = "human";
+  char* white_strategy = "human";
+  char* first_player = "Black";
+  printf ("Welcome to this reversi game!\n"
+      "Black player (%c) is %s and white player (%c) is %s.\n"
+      "%s player starts!\n",
+      BLACK_DISC, black_strategy, WHITE_DISC, white_strategy, first_player);
+
+  bool resigned = false;
+  disc_t player;
+  while ((player = board_player (board)) != EMPTY_DISC) {
+    if (board_count_player_moves (board) == 0) {
+      if (player == BLACK_DISC)
+        board_set_player (board, WHITE_DISC);
+      else
+        board_set_player (board, BLACK_DISC);
+      continue;
+    }
+
+    move_t move;
+    if (player == BLACK_DISC)
+      move = (*black) (board);
+    else
+      move = (*white) (board);
+
+    if (!board_play (board, move)) {
+      resigned = true;
+      break;
+    }
+  }
+
+  int outcome;
+  if (resigned) {
+    if (player == BLACK_DISC) {
+      printf ("Player '%c' resigned. Player '%c' wins the game.\n",
+          BLACK_DISC, WHITE_DISC);
+      outcome = -1;
+    } else {
+      printf ("Player '%c' resigned. Player '%c' wins the game.\n",
+          WHITE_DISC, BLACK_DISC);
+      outcome = -2;
+    }
+  } else {
+    score_t score = board_score (board);
+    if (score.black > score.white) {
+      printf ("Player '%c' wins the game.\n", BLACK_DISC);
+      outcome = 1;
+    } else if (score.white > score.black) {
+      printf ("Player '%c' wins the game.\n", WHITE_DISC);
+      outcome = 2;
+    }
+    puts ("Draw game, no winner.");
+    outcome = 0;
+  }
+
+  board_print (board, stdout);
+  puts ("Thanks for playing, see you soon!");
+  return outcome;
+}
+
+
 static board_t* file_parser (const char* filename) {
   FILE* fd  = fopen (filename, "r");
   if (fd == NULL)
