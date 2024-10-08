@@ -9,10 +9,12 @@
 
 
 move_t random_player (board_t* board) {
-  move_t move = { 0, 0 };
-  if (board == NULL)
-    return move;
+  if (board == NULL) {
+    size_t size = board_size (board);
+    return (move_t) { size, size };
+  }
 
+  move_t move;
   size_t n = board_count_player_moves (board);
   int r = rand () % n;
   for (int i = 0; i < r; i++)
@@ -48,4 +50,61 @@ UNUSED static void save_game (board_t* board) {
   warn ("error writing to file");
   fclose (fd);
   return;
+}
+
+
+move_t human_player (board_t* board) {
+  board_print (board, stdout);
+
+  char input[5];
+  char column;
+  char row_digits[3];
+  char end;
+  size_t size = board_size (board);
+  do {
+    fputs ("Give your move (e.g. 'A5' or 'a5'), 'q' or 'Q' to quit: ", stdout);
+    if (fgets (input, 5, stdin) == NULL)
+      break;
+    if (input[0] == 'q' && input[1] == '\n') {
+      puts("QUIT");
+      break;
+    }
+
+    int matches = sscanf (input, "%c%2[0-9]%c", &column, row_digits, &end);
+    if (matches < 3 || end != '\n') {
+      fputs ("Malformed input. Wrong input, try again!\n", stdout);
+      continue;
+    }
+    column &= ~32;
+    if (column < 'A' || column >= 'A' + (int) size) {
+      fputs ("Column out of bounds. Wrong input, try again!\n", stdout);
+      continue;
+    }
+    size_t row;
+    if (row_digits[0] == '0' && row_digits[1] != '\0') {
+      fputs ("Malformed row. Wrong input, try again!\n", stdout);
+      continue;
+    }
+    row = strtol (row_digits, NULL, 10);
+    if (row > size) {
+      fputs ("Row out of bounds. Wrong input, try again!\n", stdout);
+      continue;
+    }
+    move_t move = { row - 1, column - 'A' };
+    if (board_is_move_valid (board, move)) {
+      fputs ("This move is invalid. Wrong input, try again!\n", stdout);
+      continue;
+    }
+    return move;
+  } while (true);
+
+  fputs("Quitting, do you want to save this game (y/N)? ", stdout);
+  char ch;
+  while ((ch = getc (stdin)) == ' ');
+  ch &= ~32;
+  if (ch == 'Y')
+    save_game (board);
+
+  board_set_player (board, EMPTY_DISC);
+  return (move_t) { size, size };
 }
