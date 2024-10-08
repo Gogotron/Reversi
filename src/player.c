@@ -5,9 +5,6 @@
 #include <err.h>
 
 
-#define UNUSED __attribute__((unused))
-
-
 move_t random_player (board_t* board) {
   if (board == NULL) {
     size_t size = board_size (board);
@@ -23,7 +20,7 @@ move_t random_player (board_t* board) {
 }
 
 
-UNUSED static void save_game (board_t* board) {
+static void save_game (board_t* board) {
   char* filename = "board.txt";
   /* TODO: query for filename */
 
