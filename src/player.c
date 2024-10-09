@@ -88,7 +88,7 @@ move_t human_player (board_t* board) {
       continue;
     }
     move_t move = { row - 1, column - 'A' };
-    if (board_is_move_valid (board, move)) {
+    if (!board_is_move_valid (board, move)) {
       fputs ("This move is invalid. Wrong input, try again!\n", stdout);
       continue;
     }
