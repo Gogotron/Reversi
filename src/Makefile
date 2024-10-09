@@ -24,7 +24,7 @@ board_tests.o: board_tests.c $(INC_DIR)/board.h
 	$(CC) -std=c11 -g $(CPPFLAGS) -c -o $@ $<
 
 clean:
-	@rm -f *.o reversi
+	@rm -f *.o reversi board_tests
 
 help:
 	@echo "Makefile usage :"

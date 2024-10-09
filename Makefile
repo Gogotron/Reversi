@@ -5,6 +5,7 @@ all: build
 build:
 	@cd src && $(MAKE)
 	@cp -f src/$(EXE) .
+	@cp -f src/reversi tests
 	@cp -f src/board_tests tests
 
 check: build
@@ -12,7 +13,7 @@ check: build
 
 clean:
 	@cd src && $(MAKE) clean
-	@cd src && $(MAKE) clean
+	@cd tests && $(MAKE) clean
 	@rm -f $(EXE)
 
 help:

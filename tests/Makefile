@@ -7,12 +7,12 @@ file_parser:
 		sed 's/failed/\x1b[0;31mFAILED\x1b[m/' | \
 		sed 's/passed/\x1b[0;32mpassed\x1b[m/'
 
-bitboard: board_tests
+bitboard:
 	@./board_tests | \
 		sed 's/failed/\x1b[0;31mFAILED\x1b[m/' | \
 		sed 's/passed/\x1b[0;32mpassed\x1b[m/'
 
 clean:
-	rm -f board_tests
+	rm -f reversi board_tests
 
 .PHONY: all test file_parser bitboard clean
