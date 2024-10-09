@@ -427,12 +427,12 @@ bool board_play (board_t* board, const move_t move) {
   bitboard_t move_mask = set_bitboard (board->size, move.row, move.column);
   bitboard_t flipped = 0;
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
+    bitboard_t prev_line = 0;
     bitboard_t line = shifts[dir] (board->size, move_mask);
-    if (line == 0)
-      continue;
 
-    while ((line & ~*opponent) == 0) {
-      line |= shifts[dir] (board->size, line);
+    while (line != prev_line && (line & ~*opponent) == 0) {
+      prev_line = line;
+      line = prev_line | shifts[dir] (board->size, prev_line);
     }
     if ((line & *player) != 0)
       flipped |= line;
