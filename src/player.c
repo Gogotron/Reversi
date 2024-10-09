@@ -6,15 +6,18 @@
 
 
 move_t random_player (board_t* board) {
-  if (board == NULL) {
+  if (board == NULL)
+    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
+
+  size_t count = board_count_player_moves (board);
+  if (count == 0) {
     size_t size = board_size (board);
     return (move_t) { size, size };
   }
 
   move_t move;
-  size_t n = board_count_player_moves (board);
-  int r = rand () % n;
-  for (int i = 0; i < r; i++)
+  int r = rand () % count;
+  for (int i = 0; i <= r; i++)
     move = board_next_move (board);
   return move;
 }
