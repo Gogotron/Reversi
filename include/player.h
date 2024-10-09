@@ -14,4 +14,8 @@
 move_t human_player (board_t* board);
 move_t random_player (board_t* board);
 
+move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
+  human_player, random_player, random_player
+};
+
 #endif /* PLAYER_H */
