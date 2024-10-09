@@ -319,7 +319,11 @@ int main (int argc, char* argv[]) {
   if (board == NULL)
     err (EXIT_FAILURE, "out of memory");
 
+  #ifndef TEST_PARSER
   game (tactics[black_tactic], tactics[white_tactic], board);
+  #else
+  board_print (board, stdout);
+  #endif /* TEST_PARSER */
 
   board_free (board);
 

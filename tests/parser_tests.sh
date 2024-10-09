@@ -1,6 +1,6 @@
 #!/usr/bin/sh
 
-EXECUTABLE=./reversi
+EXECUTABLE=./file_parsing
 
 if [ ! -f "${EXECUTABLE}" ]
 then
