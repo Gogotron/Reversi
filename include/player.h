@@ -3,6 +3,11 @@
 
 #include <board.h>
 
+
+#define NUMBER_OF_TACTICS 3
+#define DEFAULT_TACTIC 0
+
+
 /* A player function `move_t (*player_func) (board_t *)` returns a chosen move
  * depending on the given board. */
 

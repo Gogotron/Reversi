@@ -1,4 +1,5 @@
 #include "board.h"
+#include "player.h"
 #include "reversi.h"
 
 #include <stdbool.h>
@@ -11,10 +12,6 @@
 
 
 #define UNUSED __attribute__((unused))
-
-/* These macros will be in `player.h` in homework 4. */
-#define NUMBER_OF_TACTICS 3
-#define DEFAULT_TACTIC 0
 
 
 static bool verbose = false;
