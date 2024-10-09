@@ -114,7 +114,7 @@ static bitboard_t compute_moves (const size_t size,
   bitboard_t candidates;
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
     candidates = opponent & shifts[dir] (size, player);
-    while (candidates != 0) {
+    while (candidates) {
       moves |= empty & shifts[dir] (size, candidates);
       candidates = opponent & shifts[dir] (size, candidates);
     }
@@ -399,7 +399,7 @@ bool board_is_move_valid (const board_t* board, const move_t move) {
     return false;
 
   bitboard_t mask = set_bitboard(board->size, move.row, move.column);
-  return (board->moves & mask) != 0;
+  return board->moves & mask;
 }
 
 
@@ -430,11 +430,11 @@ bool board_play (board_t* board, const move_t move) {
     bitboard_t prev_line = 0;
     bitboard_t line = shifts[dir] (board->size, move_mask);
 
-    while (line != prev_line && (line & ~*opponent) == 0) {
+    while (line != prev_line && (line | *opponent) == *opponent) {
       prev_line = line;
       line = prev_line | shifts[dir] (board->size, prev_line);
     }
-    if ((line & *player) != 0)
+    if (line & *player)
       flipped |= line;
   }
   *player |= move_mask | flipped;
@@ -448,7 +448,7 @@ bool board_play (board_t* board, const move_t move) {
   board->next_move = 0;
 
   if ((board->black | board->white) == board_surface[board->size / 2 - 1]
-      || board->black == 0 || board->white == 0)
+      || !board->black || !board->white)
     board->player = EMPTY_DISC;
 
   return true;
@@ -468,7 +468,7 @@ move_t board_next_move (board_t* board) {
   if (board == NULL)
     return (move_t) { board->size, board->size };
 
-  if (board->next_move == 0)
+  if (!board->next_move)
     board->next_move = board->moves;
 
   unsigned int exp = log_2 (board->next_move);
