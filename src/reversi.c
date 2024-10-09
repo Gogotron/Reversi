@@ -316,7 +316,8 @@ int main (int argc, char* argv[]) {
   } else {
     board = board_init (board_size);
   }
-  if (board == NULL) err (EXIT_FAILURE, "out of memory");
+  if (board == NULL)
+    err (EXIT_FAILURE, "out of memory");
   board_print (board, stdout);
   board_free (board);
 
