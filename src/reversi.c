@@ -12,6 +12,10 @@
 
 #define UNUSED __attribute__((unused))
 
+/* These macros will be in `player.h` in homework 4. */
+#define NUMBER_OF_TACTICS 3
+#define DEFAULT_TACTIC 0
+
 
 static bool verbose = false;
 
@@ -240,8 +244,8 @@ int main (int argc, char* argv[]) {
   };
 
   size_t board_size = DEFAULT_BOARD_SIZE;
-  int black_tactic = 0;
-  int white_tactic = 0;
+  int black_tactic = DEFAULT_TACTIC;
+  int white_tactic = DEFAULT_TACTIC;
   /* UNUSED to avoid unnecessary compiler warnings, for now */
   UNUSED bool contest_mode = false;
 
@@ -257,9 +261,7 @@ int main (int argc, char* argv[]) {
         if (optarg == 0)
           break;
         black_tactic = atoi (optarg);
-        /* This if statement will likely become more expressive in a future
-         * homework, with no "magic numbers" 0 and 2 */
-        if (black_tactic < 0 || black_tactic > 2)
+        if (black_tactic < 0 || black_tactic >= NUMBER_OF_TACTICS)
           invalid_argument (optarg, "black-ai");
         break;
 
@@ -267,9 +269,7 @@ int main (int argc, char* argv[]) {
         if (optarg == 0)
           break;
         white_tactic = atoi (optarg);
-        /* This if statement will likely become a switch statement on an enum
-         * of tactics in homework 4 or 5, with no "magic numbers" 0 and 2 */
-        if (white_tactic < 0 || white_tactic > 2)
+        if (white_tactic < 0 || white_tactic >= NUMBER_OF_TACTICS)
           invalid_argument (optarg, "white-ai");
         break;
 
