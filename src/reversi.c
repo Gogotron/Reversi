@@ -318,7 +318,9 @@ int main (int argc, char* argv[]) {
   }
   if (board == NULL)
     err (EXIT_FAILURE, "out of memory");
-  board_print (board, stdout);
+
+  game (tactics[black_tactic], tactics[white_tactic], board);
+
   board_free (board);
 
   return EXIT_SUCCESS;

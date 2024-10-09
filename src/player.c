@@ -105,3 +105,8 @@ move_t human_player (board_t* board) {
   board_set_player (board, EMPTY_DISC);
   return (move_t) { size, size };
 }
+
+
+move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
+  human_player, random_player, random_player
+};

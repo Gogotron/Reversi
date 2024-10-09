@@ -5,7 +5,7 @@ LDFLAGS =
 
 all: reversi board_tests
 
-reversi: reversi.o board.o player.o
+reversi: reversi.o player.o board.o
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ $(LDFLAGS)
 
 reversi.o: reversi.c reversi.h $(INC_DIR)/board.h
