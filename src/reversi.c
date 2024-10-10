@@ -123,8 +123,8 @@ static board_t* file_parser (const char* filename) {
   } while (ch != EOF && player == EMPTY_DISC);
 
   /* Read board */
-  /* TODO: Refactor board to remove do while and only anticipate first line */
-  disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
+  disc_t first_row[MAX_BOARD_SIZE];
+  board_t* board = NULL;
   size_t row = 0;
   size_t column = 0;
   size_t size = MAX_BOARD_SIZE;
@@ -146,11 +146,11 @@ static board_t* file_parser (const char* filename) {
 
       case EOF:
         if (row == 0) {
+          board_free (board);
+          fclose (fd);
           if (column == 0) {
-            fclose (fd);
             errx (EXIT_FAILURE, "error: board is missing");
           }
-          fclose (fd);
           errx (EXIT_FAILURE, "error: board has only 1 row");
         }
         if (column == size) {
@@ -158,11 +158,11 @@ static board_t* file_parser (const char* filename) {
           row++;
         }
         if (row < size) {
+          board_free (board);
+          fclose (fd);
           if (column > 0 && column < size) {
-            fclose (fd);
             errx (EXIT_FAILURE, "error: row %ld is too short", row);
           }
-          fclose (fd);
           errx (EXIT_FAILURE, "error: board has too few rows");
         }
         break;
@@ -171,16 +171,22 @@ static board_t* file_parser (const char* filename) {
         if (column == 0)
           break;
         if (column < MIN_BOARD_SIZE || (row != 0 && column < size)) {
+          board_free (board);
           fclose (fd);
           errx (EXIT_FAILURE, "error: row %ld is too short", row);
         }
         if (column % 2 != 0) {
+          board_free (board);
           fclose (fd);
           errx (EXIT_FAILURE, "error: %ld is not a valid number of columns",
               column);
         }
-        if (row == 0)
+        if (row == 0) {
           size = column;
+          board = board_alloc (size, player);
+          for (size_t column = 0; column < size; column++)
+            board_set (board, first_row[column], 0, column);
+        }
         column = 0;
         row++;
         break;
@@ -189,34 +195,33 @@ static board_t* file_parser (const char* filename) {
       case WHITE_DISC:
       case EMPTY_DISC:
         if (column >= MAX_BOARD_SIZE || column >= size) {
+          board_free (board);
           fclose (fd);
           errx (EXIT_FAILURE, "error: row %ld is too long", row);
         }
         if (row >= MAX_BOARD_SIZE || row >= size) {
+          board_free (board);
           fclose (fd);
           errx (EXIT_FAILURE, "error: board has too many rows");
         }
-        grid[row][column] = ch;
+
+        if (row == 0)
+          first_row[column] = ch;
+        else
+          board_set(board, ch, row, column);
+
         column++;
         break;
 
       default:
+        board_free (board);
         fclose (fd);
         errx (EXIT_FAILURE, "error: invalid character '%c' in row %ld",
             ch, row);
     }
   } while (ch != EOF);
 
-  board_t* board = board_alloc (size, player);
-  if (board == NULL) {
-    fclose (fd);
-    return NULL;
-  }
-
-  for (size_t row = 0; row < size; row++)
-    for (size_t column = 0; column < size; column++)
-      board_set (board, grid[row][column], row, column);
-
+  fclose (fd);
   return board;
 }
 
