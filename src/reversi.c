@@ -92,7 +92,7 @@ static board_t* file_parser (const char* filename) {
   char ch;
   do {
     ch = getc (fd);
-    if (comment == true) {
+    if (comment) {
       if (!(ch == '\n' || ch == EOF))
         continue;
       comment = false;
@@ -129,7 +129,7 @@ static board_t* file_parser (const char* filename) {
   size_t size = MAX_BOARD_SIZE;
   do {
     ch = getc (fd);
-    if (comment == true) {
+    if (comment) {
       if (!(ch == '\n' || ch == EOF))
         continue;
       comment = false;
