@@ -1,5 +1,3 @@
-#include "board.h"
-#include "player.h"
 #include "reversi.h"
 
 #include <stdbool.h>
@@ -9,6 +7,9 @@
 
 #include <err.h>
 #include <getopt.h>
+
+#include "board.h"
+#include "player.h"
 
 
 #define UNUSED __attribute__((unused))
