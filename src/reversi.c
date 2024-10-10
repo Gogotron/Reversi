@@ -19,14 +19,43 @@ static bool verbose = false;
 
 
 static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
-    board_t* board) {
-  char* black_strategy = "human";
-  char* white_strategy = "human";
+                 board_t* board) {
+  char* black_tactic_name;
+  if (black == human_player)
+    black_tactic_name = "human";
+  else if (black == random_player)
+    black_tactic_name = "random";
+  else
+    black_tactic_name = "minimax";
+
+  char* white_tactic_name;
+  if (white == human_player)
+    white_tactic_name = "human";
+  else if (white == random_player)
+    white_tactic_name = "random";
+  else
+    white_tactic_name = "minimax";
+
   char* first_player = "Black";
-  printf ("Welcome to this reversi game!\n"
-      "Black player (%c) is %s and white player (%c) is %s.\n"
-      "%s player starts!\n",
-      BLACK_DISC, black_strategy, WHITE_DISC, white_strategy, first_player);
+  switch (board_player(board)) {
+    case BLACK_DISC:
+      first_player = "Black";
+      break;
+
+    case WHITE_DISC:
+      first_player = "White";
+      break;
+
+    default:
+      return 0;
+  }
+
+  printf (
+    "Welcome to this reversi game!\n"
+    "Black player (%c) is %s and white player (%c) is %s.\n"
+    "%s player starts!\n",
+    BLACK_DISC, black_tactic_name,
+    WHITE_DISC, white_tactic_name, first_player);
 
   bool resigned = false;
   bool last_passed = false;
@@ -76,9 +105,10 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
     } else if (score.white > score.black) {
       printf ("Player '%c' wins the game.\n", WHITE_DISC);
       outcome = 2;
+    } else {
+      puts ("Draw game, no winner.");
+      outcome = 0;
     }
-    puts ("Draw game, no winner.");
-    outcome = 0;
   }
 
   board_print (board, stdout);
