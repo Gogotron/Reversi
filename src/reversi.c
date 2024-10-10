@@ -18,7 +18,7 @@
 static bool verbose = false;
 
 
-UNUSED static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
+static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
     board_t* board) {
   char* black_strategy = "human";
   char* white_strategy = "human";
@@ -29,6 +29,7 @@ UNUSED static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
       BLACK_DISC, black_strategy, WHITE_DISC, white_strategy, first_player);
 
   bool resigned = false;
+  bool last_passed = false;
   disc_t player;
   while ((player = board_player (board)) != EMPTY_DISC) {
     if (board_count_player_moves (board) == 0) {
@@ -36,8 +37,13 @@ UNUSED static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
         board_set_player (board, WHITE_DISC);
       else
         board_set_player (board, BLACK_DISC);
+
+      if (last_passed)
+        break;
+      last_passed = true;
       continue;
-    }
+    } else
+      last_passed = false;
 
     move_t move;
     if (player == BLACK_DISC)
