@@ -14,8 +14,8 @@
 typedef unsigned __int128 bitboard_t;
 
 
-static bitboard_t set_bitboard (
-    const size_t size, const size_t row, const size_t column) {
+static bitboard_t set_bitboard (const size_t size,
+                                const size_t row, const size_t column) {
   int index = column + row * (size + 1);
   return (bitboard_t) 1 << index;
 }
@@ -31,14 +31,14 @@ static bitboard_t shift_south (const size_t size, const bitboard_t bitboard) {
 }
 
 
-static bitboard_t shift_east (
-    const size_t UNUSED size, const bitboard_t bitboard) {
+static bitboard_t shift_east (const size_t UNUSED size,
+                              const bitboard_t bitboard) {
   return bitboard << 1;
 }
 
 
-static bitboard_t shift_west (
-    const size_t UNUSED size, const bitboard_t bitboard) {
+static bitboard_t shift_west (const size_t UNUSED size,
+                              const bitboard_t bitboard) {
   return bitboard >> 1;
 }
 
@@ -105,11 +105,12 @@ static bitboard_t board_surface[5] = {
 };
 
 
-static bitboard_t compute_moves (const size_t size,
-    const bitboard_t player, const bitboard_t opponent) {
+static bitboard_t compute_moves (const size_t size, const bitboard_t player,
+                                 const bitboard_t opponent) {
   bitboard_t empty = ~(player | opponent) & board_surface[size / 2 - 1];
   bitboard_t moves = 0;
   bitboard_t candidates;
+
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
     candidates = opponent & shifts[dir] (size, player);
     while (candidates) {
@@ -476,6 +477,7 @@ move_t board_next_move (board_t* board) {
 
   unsigned int exp = log_2 (board->next_move);
   board->next_move &= ~((bitboard_t) 1 << exp);
+
   move_t move;
   move.row = exp / (board->size + 1);
   move.column = exp % (board->size + 1);
