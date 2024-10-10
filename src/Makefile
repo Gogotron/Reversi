@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -std=c11 -O2
 CPPFLAGS = -I$(INC_DIR)
 LDFLAGS = 
 
-all: reversi file_parsing board_tests
+all: reversi board_tests
 
 reversi: reversi.o player.o board.o
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ $(LDFLAGS)
@@ -23,14 +23,8 @@ board_tests: board_tests.o board.o
 board_tests.o: board_tests.c $(INC_DIR)/board.h
 	$(CC) -std=c11 -g $(CPPFLAGS) -c -o $@ $<
 
-file_parsing: file_parsing.o player.o board.o
-	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ $(LDFLAGS)
-
-file_parsing.o: reversi.c reversi.h $(INC_DIR)/board.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -DTEST_PARSER -c -o $@ $<
-
 clean:
-	@rm -f *.o reversi file_parsing board_tests
+	@rm -f *.o reversi board_tests
 
 help:
 	@echo "Makefile usage :"

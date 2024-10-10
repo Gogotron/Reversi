@@ -13,6 +13,6 @@ bitboard:
 		sed 's/passed/\x1b[0;32mpassed\x1b[m/'
 
 clean:
-	rm -f reversi board_tests
+	rm -f board_tests
 
 .PHONY: all test file_parser bitboard clean

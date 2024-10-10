@@ -1,6 +1,6 @@
 #!/usr/bin/sh
 
-EXECUTABLE=./file_parsing
+EXECUTABLE=../reversi
 
 if [ ! -f "${EXECUTABLE}" ]
 then
@@ -11,7 +11,7 @@ fi
 failed_test=false
 for file in board_parser/*
 do
-	"${EXECUTABLE}" "${file}" > /dev/null 2>&1
+	echo -e "q\n\n" | "${EXECUTABLE}" "${file}" > /dev/null 2>&1
 	command_passed="$?"
 	[ "${file: -5}" = .pass ]
 	should_pass="$?"
