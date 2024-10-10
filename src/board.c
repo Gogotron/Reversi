@@ -194,6 +194,7 @@ board_t* board_copy (const board_t* board) {
 size_t board_size (const board_t* board) {
   if (board == NULL)
     return 0;
+
   return board->size;
 }
 
@@ -201,6 +202,7 @@ size_t board_size (const board_t* board) {
 disc_t board_player (const board_t* board) {
   if (board == NULL)
     return EMPTY_DISC;
+
   return board->player;
 }
 
@@ -225,13 +227,14 @@ void board_set_player (board_t* board, const disc_t player) {
     default:
       return;
   }
+
   board->next_move = 0;
   board->player = player;
 }
 
 
 disc_t board_get (const board_t* board,
-    const size_t row, const size_t column) {
+                  const size_t row, const size_t column) {
   if (board == NULL || row >= board->size || column >= board->size)
     return EMPTY_DISC;
 
@@ -245,7 +248,7 @@ disc_t board_get (const board_t* board,
 
 
 void board_set (board_t* board, const disc_t disc,
-    const size_t row, const size_t column) {
+                const size_t row, const size_t column) {
   if (board == NULL || row >= board->size || column >= board->size)
     return;
 
@@ -319,8 +322,8 @@ int board_print (const board_t* board, FILE* fd) {
   size_t size = board_size (board);
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
   size_t index = 0;
-  grid[0] = ' ';
-  grid[1] = ' ';
+  /* Write top row of letters */
+  grid[0] = ' '; grid[1] = ' ';
   index += 2;
   for (size_t column = 0; column < size; column++) {
     if (snprintf (grid + index, 3, " %c", (char) ('A' + column)) < 0)
@@ -332,9 +335,11 @@ int board_print (const board_t* board, FILE* fd) {
 
   bitboard_t mask = 1;
   for (size_t row = 0; row < size; row++) {
+    /* Write left row index */
     if (snprintf (grid + index, 3, "%2ld", row + 1) < 0)
       return -1;
     index += 2;
+    /* Write row */
     for (size_t column = 0; column < size; column++) {
       disc_t disc = EMPTY_DISC;
       if (board->black & mask)

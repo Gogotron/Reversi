@@ -123,6 +123,7 @@ static board_t* file_parser (const char* filename) {
   } while (ch != EOF && player == EMPTY_DISC);
 
   /* Read board */
+  /* TODO: Refactor board to remove do while and only anticipate first line */
   disc_t grid[MAX_BOARD_SIZE][MAX_BOARD_SIZE];
   size_t row = 0;
   size_t column = 0;
