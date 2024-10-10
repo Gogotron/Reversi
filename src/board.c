@@ -96,18 +96,19 @@ static size_t bitboard_popcount(const bitboard_t bitboard) {
  * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
  * them into their base 2^64 representation. We only store the mask for valid
  * board sizes. */
-static bitboard_t board_surface[5] = {
-  0x1b,
-  0x7bdef,
-  0x1fbf7efdfbf,
-  ((bitboard_t) 0x7f << 64) | 0xbfdfeff7fbfdfeff,
-  ((bitboard_t) 0x1ffbff7feffd << 64) | 0xffbff7feffdffbff,
+static const bitboard_t full[MAX_BOARD_SIZE + 1] = {
+  0,
+  0, 0x1b,
+  0, 0x7bdef,
+  0, 0x1fbf7efdfbf,
+  0, ((bitboard_t) 0x7f << 64) | 0xbfdfeff7fbfdfeff,
+  0, ((bitboard_t) 0x1ffbff7feffd << 64) | 0xffbff7feffdffbff,
 };
 
 
 static bitboard_t compute_moves (const size_t size, const bitboard_t player,
                                  const bitboard_t opponent) {
-  bitboard_t empty = ~(player | opponent) & board_surface[size / 2 - 1];
+  bitboard_t empty = ~(player | opponent) & full[size];
   bitboard_t moves = 0;
   bitboard_t candidates;
 
@@ -168,7 +169,7 @@ board_t* board_init (const size_t size) {
 
   board->moves = compute_moves (board->size, board->black, board->white);
   board->next_move = 0;
-  if ((board->black | board->white) == board_surface[board->size / 2 - 1])
+  if ((board->black | board->white) == full[board->size])
     board->player = EMPTY_DISC;
 
   return board;
@@ -451,7 +452,7 @@ bool board_play (board_t* board, const move_t move) {
   board->moves = compute_moves (board->size, *opponent, *player);
   board->next_move = 0;
 
-  if ((board->black | board->white) == board_surface[board->size / 2 - 1]
+  if ((board->black | board->white) == full[board->size]
       || !board->black || !board->white)
     board->player = EMPTY_DISC;
 
