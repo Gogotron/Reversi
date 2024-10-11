@@ -37,18 +37,10 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
     white_tactic_name = "minimax";
 
   char* first_player = "Black";
-  switch (board_player(board)) {
-    case BLACK_DISC:
+  if (board_player(board) == BLACK_DISC)
       first_player = "Black";
-      break;
-
-    case WHITE_DISC:
+  else
       first_player = "White";
-      break;
-
-    default:
-      return 0;
-  }
 
   printf (
     "Welcome to this reversi game!\n"
@@ -67,8 +59,10 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
       else
         board_set_player (board, BLACK_DISC);
 
-      if (last_passed)
+      if (last_passed) {
+        board_set_player (board, EMPTY_DISC);
         break;
+      }
       last_passed = true;
       continue;
     } else
