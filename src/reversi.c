@@ -12,9 +12,6 @@
 #include "player.h"
 
 
-#define UNUSED __attribute__((unused))
-
-
 static bool verbose = false;
 
 
@@ -280,8 +277,7 @@ int main (int argc, char* argv[]) {
   size_t board_size = DEFAULT_BOARD_SIZE;
   int black_tactic = DEFAULT_TACTIC;
   int white_tactic = DEFAULT_TACTIC;
-  /* UNUSED to avoid unnecessary compiler warnings, for now */
-  UNUSED bool contest_mode = false;
+  bool contest_mode = false;
 
   while ((optc = getopt_long (argc, argv, opts, long_opts, NULL)) != -1) {
     switch (optc) {
@@ -356,7 +352,11 @@ int main (int argc, char* argv[]) {
   if (board == NULL)
     err (EXIT_FAILURE, "out of memory");
 
-  game (tactics[black_tactic], tactics[white_tactic], board);
+  if (contest_mode) {
+    move_t move = minimax_player (board);
+    printf ("%c%ld\n", (char) ('a' + move.column), move.row + 1);
+  } else
+    game (tactics[black_tactic], tactics[white_tactic], board);
 
   board_free (board);
 
