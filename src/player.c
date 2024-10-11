@@ -8,24 +8,6 @@
 #define LOWERCASE 0x20
 
 
-move_t random_player (board_t* board) {
-  if (board == NULL)
-    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
-
-  size_t count = board_count_player_moves (board);
-  if (count == 0) {
-    size_t size = board_size (board);
-    return (move_t) { size, size };
-  }
-
-  move_t move;
-  int r = rand () % count;
-  for (int i = 0; i <= r; i++)
-    move = board_next_move (board);
-  return move;
-}
-
-
 static void save_game (board_t* board) {
   char* filename = "board.txt";
   /* TODO: query for filename */
@@ -113,6 +95,29 @@ move_t human_player (board_t* board) {
 }
 
 
+move_t random_player (board_t* board) {
+  if (board == NULL)
+    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
+
+  size_t count = board_count_player_moves (board);
+  if (count == 0) {
+    size_t size = board_size (board);
+    return (move_t) { size, size };
+  }
+
+  move_t move;
+  int r = rand () % count;
+  for (int i = 0; i <= r; i++)
+    move = board_next_move (board);
+  return move;
+}
+
+
+move_t minimax_player (board_t* board) {
+  return random_player (board);
+}
+
+
 move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
-  human_player, random_player, random_player
+  human_player, random_player, minimax_player
 };
