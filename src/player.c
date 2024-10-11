@@ -25,7 +25,7 @@ static void save_game (board_t* board) {
     if (fputc ('\n', fd) == EOF)
       goto write_error;
     for (size_t column = 0; column < size; column++)
-      if (fputc (board_get (board, row, column), fd) == EOF)
+      if (fprintf (fd, "%c ", board_get (board, row, column)) == EOF)
         goto write_error;
   }
   fclose (fd);
