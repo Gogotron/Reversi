@@ -361,17 +361,24 @@ int board_print (const board_t* board, FILE* fd) {
   }
   grid[index] = '\0';
 
+  int chars_printed = 0;
+  disc_t player = board_player (board);
+  if (player != EMPTY_DISC) {
+    chars_printed += fprintf (fd, "'%c' player's turn.\n\n", player);
+    if (chars_printed == EOF)
+      return -1;
+  }
+
   score_t score = board_score (board);
-  int chars_printed = fprintf (fd,
-      "'%c' player's turn.\n"
-      "\n"
+  chars_printed += fprintf (fd,
       "%s"
       "\n"
       "Score: '%c' = %d, '%c' = %d\n",
-      board_player (board), grid,
+      grid,
       BLACK_DISC, score.black, WHITE_DISC, score.white);
   if (chars_printed == EOF)
     return -1;
+
   return chars_printed;
 }
 
