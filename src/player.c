@@ -64,11 +64,11 @@ move_t human_player (board_t* board) {
   char row_digits[3];
   char end;
   size_t size = board_size (board);
-  do {
+  while (true) {
     fputs ("Give your move (e.g. 'A5' or 'a5'), 'q' or 'Q' to quit: ", stdout);
     if (fgets (input, 5, stdin) == NULL)
       break;
-    if (input[0] | LOWERCASE == 'q' && input[1] == '\n') {
+    if ((input[0] | LOWERCASE) == 'q' && input[1] == '\n') {
       puts("QUIT");
       break;
     }
@@ -99,7 +99,7 @@ move_t human_player (board_t* board) {
       continue;
     }
     return move;
-  } while (true);
+  }
 
   fputs("Quitting, do you want to save this game (y/N)? ", stdout);
   char ch;
