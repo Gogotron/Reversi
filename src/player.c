@@ -5,6 +5,9 @@
 #include <err.h>
 
 
+#define LOWERCASE 0x20
+
+
 move_t random_player (board_t* board) {
   if (board == NULL)
     return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
@@ -65,7 +68,7 @@ move_t human_player (board_t* board) {
     fputs ("Give your move (e.g. 'A5' or 'a5'), 'q' or 'Q' to quit: ", stdout);
     if (fgets (input, 5, stdin) == NULL)
       break;
-    if (input[0] == 'q' && input[1] == '\n') {
+    if (input[0] | LOWERCASE == 'q' && input[1] == '\n') {
       puts("QUIT");
       break;
     }
@@ -75,8 +78,8 @@ move_t human_player (board_t* board) {
       fputs ("Malformed input. Wrong input, try again!\n", stdout);
       continue;
     }
-    column &= ~32;
-    if (column < 'A' || column >= 'A' + (int) size) {
+    column |= LOWERCASE;
+    if (column < 'a' || column >= 'a' + (int) size) {
       fputs ("Column out of bounds. Wrong input, try again!\n", stdout);
       continue;
     }
@@ -90,7 +93,7 @@ move_t human_player (board_t* board) {
       fputs ("Row out of bounds. Wrong input, try again!\n", stdout);
       continue;
     }
-    move_t move = { row - 1, column - 'A' };
+    move_t move = { row - 1, column - 'a' };
     if (!board_is_move_valid (board, move)) {
       fputs ("This move is invalid. Wrong input, try again!\n", stdout);
       continue;
@@ -101,8 +104,8 @@ move_t human_player (board_t* board) {
   fputs("Quitting, do you want to save this game (y/N)? ", stdout);
   char ch;
   while ((ch = getc (stdin)) == ' ');
-  ch &= ~32;
-  if (ch == 'Y')
+  ch |= LOWERCASE;
+  if (ch == 'y')
     save_game (board);
 
   board_set_player (board, EMPTY_DISC);
