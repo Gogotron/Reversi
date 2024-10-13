@@ -5,6 +5,8 @@
 #include <err.h>
 
 
+#define MAX_INPUT_LEN 3
+#define MAX_DIGITS 2
 #define LOWERCASE 0x20
 
 
@@ -40,46 +42,68 @@ static void save_game (board_t* board) {
 
 move_t human_player (board_t* board) {
   board_print (board, stdout);
-
-  char input[5];
-  char column;
-  char row_digits[3];
-  char end;
   size_t size = board_size (board);
+
   while (true) {
     fputs ("Give your move (e.g. 'A5' or 'a5'), 'q' or 'Q' to quit: ", stdout);
-    if (fgets (input, 5, stdin) == NULL)
-      break;
-    if ((input[0] | LOWERCASE) == 'q' && input[1] == '\n') {
-      puts("QUIT");
+
+    char input[MAX_INPUT_LEN + 1];
+    char ch;
+    size_t len;
+    ch = fgetc (stdin);
+    for (len = 0; len < MAX_INPUT_LEN && ch != '\n' && ch != EOF; len++) {
+      input[len] = ch;
+      ch = fgetc (stdin);
+    }
+    input[len] = '\0';
+
+    if (len == 0 && ch == EOF) {
+      fputs ("No stdin.\n", stdout);
       break;
     }
 
-    int matches = sscanf (input, "%c%2[0-9]%c", &column, row_digits, &end);
-    if (matches < 3 || end != '\n') {
+    if (ch != '\n' && ch != EOF) {
+      while (ch != '\n' && ch != EOF)
+        ch = fgetc (stdin);
+      fputs ("Input too big. Wrong input, try again!\n", stdout);
+      continue;
+    }
+
+    if (len == 1 && (input[0] | LOWERCASE) == 'q')
+      break;
+
+    char column;
+    char row_digits[MAX_DIGITS + 1];
+    int matches = sscanf (input, "%c%2[0-9]", &column, row_digits);
+    if (matches < 2) {
       fputs ("Malformed input. Wrong input, try again!\n", stdout);
       continue;
     }
+
     column |= LOWERCASE;
     if (column < 'a' || column >= 'a' + (int) size) {
       fputs ("Column out of bounds. Wrong input, try again!\n", stdout);
       continue;
     }
+
     size_t row;
     if (row_digits[0] == '0' && row_digits[1] != '\0') {
       fputs ("Malformed row. Wrong input, try again!\n", stdout);
       continue;
     }
+
     row = strtol (row_digits, NULL, 10);
     if (row > size) {
       fputs ("Row out of bounds. Wrong input, try again!\n", stdout);
       continue;
     }
+
     move_t move = { row - 1, column - 'a' };
     if (!board_is_move_valid (board, move)) {
       fputs ("This move is invalid. Wrong input, try again!\n", stdout);
       continue;
     }
+
     return move;
   }
 
