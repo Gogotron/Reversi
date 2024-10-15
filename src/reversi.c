@@ -33,7 +33,7 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
   else
     white_tactic_name = "minimax";
 
-  char* first_player = "Black";
+  char* first_player;
   if (board_player(board) == BLACK_DISC)
       first_player = "Black";
   else
@@ -60,6 +60,7 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
         board_set_player (board, EMPTY_DISC);
         break;
       }
+
       last_passed = true;
       continue;
     } else
