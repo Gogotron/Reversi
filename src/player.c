@@ -3,16 +3,38 @@
 #include <stdlib.h>
 
 #include <err.h>
+#include <string.h>
 
 
+#define MAX_NAME 255
+#define DEFAULT_NAME "board.txt"
 #define MAX_INPUT_LEN 3
 #define MAX_DIGITS 2
 #define LOWERCASE 0x20
 
 
 static void save_game (board_t* board) {
-  char* filename = "board.txt";
-  /* TODO: query for filename */
+  fputs("Give a filename to save the game (default: 'board.txt'): ", stdout);
+
+  char filename[MAX_NAME + 1];
+  char ch;
+  size_t len = 0;
+  while (len < MAX_NAME) {
+    ch = getc (stdin);
+    if (ch == '\n' || ch == EOF)
+      break;
+    if (ch == '\t' || ch == ' ')
+      continue;  
+
+    filename[len] = ch;
+    len++;
+  }
+  filename[len] = '\0';    
+
+  if (len == 0) {
+    strncpy (filename, DEFAULT_NAME, MAX_NAME);
+    filename[MAX_NAME] = '\0';
+  }
 
   FILE* fd = fopen (filename, "w");
   if (fd == NULL) {
@@ -30,6 +52,7 @@ static void save_game (board_t* board) {
       if (fprintf (fd, "%c ", board_get (board, row, column)) == EOF)
         goto write_error;
   }
+
   fclose (fd);
   return;
 
@@ -108,10 +131,13 @@ move_t human_player (board_t* board) {
   }
 
   fputs("Quitting, do you want to save this game (y/N)? ", stdout);
+
   char ch;
-  while ((ch = getc (stdin)) == ' ');
+  while ((ch = getc (stdin)) == ' ' || ch == '\t');
   ch |= LOWERCASE;
-  if (ch == 'y')
+
+  char ch_next = getc (stdin);
+  if (ch == 'y' && (ch_next == '\n' || ch_next == EOF))
     save_game (board);
 
   board_set_player (board, EMPTY_DISC);
