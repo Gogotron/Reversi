@@ -465,12 +465,22 @@ bool board_play (board_t* board, const move_t move) {
 }
 
 
-static unsigned int log_2 (bitboard_t bitboard) {
-  unsigned int log = 0;
-  while (bitboard >>= 1) {
-    log++;
-  }
-  return log;
+/* Here we use a bit twiddling hack from
+ * http://www-graphics.stanford.edu/~seander/bithacks.html#IntegerLog
+ * Even though it runs in O(log(v)), at this scale it is not much faster than
+ * the naive while loop approach. This may be improved in the future with a
+ * de Bruijn sequence or a full look-up table. */
+static unsigned int log_2 (bitboard_t v) {
+  register unsigned int r;
+  register unsigned int shift;
+  r =     (v > 0xFFFFFFFFFFFFFFFF) << 6; v >>= r;
+  shift = (v > 0xFFFFFFFF        ) << 5; v >>= shift; r |= shift;
+  shift = (v > 0xFFFF            ) << 4; v >>= shift; r |= shift;
+  shift = (v > 0xFF              ) << 3; v >>= shift; r |= shift;
+  shift = (v > 0xF               ) << 2; v >>= shift; r |= shift;
+  shift = (v > 0x3               ) << 1; v >>= shift; r |= shift;
+                                                      r |= (v >> 1);
+  return r;
 }
 
 
