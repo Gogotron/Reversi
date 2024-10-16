@@ -93,10 +93,10 @@ static size_t bitboard_popcount(const bitboard_t bitboard) {
 
 
 /* These numbers are those corresponding to a mask of the bits on the nxn
- * board, for different board sizes. For example, the first one, n=2, is 110110
+ * board, for different board sizes. For example, the third one, n=2, is 110110
  * (LSB first). C doesn't allow declaring 128 bit integer literals, so we split
  * them into their base 2^64 representation. We only store the mask for valid
- * board sizes. */
+ * board sizes, for the others we just have a 0. */
 static const bitboard_t full[MAX_BOARD_SIZE + 1] = {
   0,
   0, 0x1b,
