@@ -135,11 +135,12 @@ move_t human_player (board_t* board) {
 
   char ch;
   while ((ch = getc (stdin)) == ' ' || ch == '\t');
-  ch |= LOWERCASE;
 
-  char ch_next = getc (stdin);
-  if (ch == 'y' && (ch_next == '\n' || ch_next == EOF))
-    save_game (board);
+  if (ch != '\n' && ch != EOF) {
+    char ch_next = getc (stdin);
+    if ((ch | LOWERCASE) == 'y' && (ch_next == '\n' || ch_next == EOF))
+      save_game (board);
+  }
 
   board_set_player (board, EMPTY_DISC);
   return (move_t) { size, size };
