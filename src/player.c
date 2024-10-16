@@ -4,6 +4,7 @@
 
 #include <err.h>
 #include <string.h>
+#include <time.h>
 
 
 #define MAX_NAME 255
@@ -153,6 +154,12 @@ move_t random_player (board_t* board) {
   if (count == 0) {
     size_t size = board_size (board);
     return (move_t) { size, size };
+  }
+
+  static bool seed_initialized = false;
+  if (!seed_initialized) {
+    srand(time(NULL));
+    seed_initialized = true;
   }
 
   move_t move;
