@@ -8,6 +8,7 @@
 
 #define UNUSED __attribute__((unused))
 #define DIRECTIONS 8
+#define NOT_UPDATED ((bitboard_t) -1)
 
 
 /* Base bitboard type */
@@ -168,7 +169,8 @@ board_t* board_init (const size_t size) {
   board->white = top_left | shift_se (size, top_left);
 
   board->moves = compute_moves (board->size, board->black, board->white);
-  board->next_move = 0;
+  board->next_move = board->moves;
+
   if ((board->black | board->white) == full[board->size])
     board->player = EMPTY_DISC;
 
@@ -210,28 +212,11 @@ disc_t board_player (const board_t* board) {
 
 
 void board_set_player (board_t* board, const disc_t player) {
-  if (board == NULL)
+  if (board == NULL || player == EMPTY_DISC)
     return;
 
-  switch (player) {
-    case BLACK_DISC:
-      board->moves = compute_moves (board->size, board->black, board->white);
-      break;
-
-    case WHITE_DISC:
-      board->moves = compute_moves (board->size, board->white, board->black);
-      break;
-
-    case EMPTY_DISC:
-      board->moves = 0;
-      break;
-
-    default:
-      return;
-  }
-
-  board->next_move = 0;
   board->player = player;
+  board->moves = NOT_UPDATED;
 }
 
 
@@ -274,20 +259,7 @@ void board_set (board_t* board, const disc_t disc,
     default:
       return;
   }
-
-  switch (board->player) {
-    case BLACK_DISC:
-      board->moves = compute_moves (board->size, board->black, board->white);
-      break;
-
-    case WHITE_DISC:
-      board->moves = compute_moves (board->size, board->white, board->black);
-      break;
-
-    default:
-      board->moves = 0;
-  }
-  board->next_move = 0;
+  board->moves = NOT_UPDATED;
 }
 
 
@@ -321,6 +293,22 @@ int board_print (const board_t* board, FILE* fd) {
   if (board == NULL)
     return -1;
 
+  bitboard_t moves = 0;
+  if (board->moves == NOT_UPDATED)
+    switch (board->player) {
+      case BLACK_DISC:
+        moves = compute_moves (board->size, board->black, board->white);
+        break;
+
+      case WHITE_DISC:
+        moves = compute_moves (board->size, board->white, board->black);
+        break;
+
+      default:
+    }
+  else
+    moves = board->moves;
+
   size_t size = board_size (board);
   char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
   size_t index = 0;
@@ -348,7 +336,7 @@ int board_print (const board_t* board, FILE* fd) {
         disc = BLACK_DISC;
       else if (board->white & mask)
         disc = WHITE_DISC;
-      else if (board->moves & mask)
+      else if (moves & mask)
         disc = HINT_DISC;
       if (snprintf (grid + index, 3, " %c", disc) < 0)
         return -1;
@@ -390,27 +378,31 @@ size_t board_count_player_moves (board_t* board) {
   if (board == NULL)
     return 0;
 
-  switch (board->player) {
-    case BLACK_DISC:
-      board->moves = compute_moves (board->size, board->black, board->white);
-      break;
+  if (board->moves == NOT_UPDATED) {
+    switch (board->player) {
+      case BLACK_DISC:
+        board->moves = compute_moves (board->size, board->black, board->white);
+        break;
 
-    case WHITE_DISC:
-      board->moves = compute_moves (board->size, board->white, board->black);
-      break;
+      case WHITE_DISC:
+        board->moves = compute_moves (board->size, board->white, board->black);
+        break;
 
-    default:
-      board->moves = 0;
-      board->next_move = 0;
-      return 0;
+      default:
+        board->moves = 0;
+        board->next_move = board->moves;
+        return 0;
+    }
+    board->next_move = board->moves;
   }
-  board->next_move = 0;
+
   return bitboard_popcount (board->moves);
 }
 
 
 bool board_is_move_valid (const board_t* board, const move_t move) {
-  if (board == NULL || move.row >= board->size || move.column >= board->size)
+  if (board == NULL || move.row >= board->size || move.column >= board->size
+      || board->player == EMPTY_DISC)
     return false;
 
   bitboard_t mask = set_bitboard(board->size, move.row, move.column);
@@ -419,9 +411,6 @@ bool board_is_move_valid (const board_t* board, const move_t move) {
 
 
 bool board_play (board_t* board, const move_t move) {
-  if (!board_is_move_valid (board, move))
-    return false;
-
   bitboard_t* player;
   bitboard_t* opponent;
   switch (board->player) {
@@ -438,6 +427,11 @@ bool board_play (board_t* board, const move_t move) {
     default:
       return false;
   }
+
+  if (board->moves == NOT_UPDATED)
+    board->moves = compute_moves (board->size, *player, *opponent);
+  if (!board_is_move_valid (board, move))
+    return false;
 
   bitboard_t move_mask = set_bitboard (board->size, move.row, move.column);
   bitboard_t flipped = 0;
@@ -459,8 +453,9 @@ bool board_play (board_t* board, const move_t move) {
     board->player = WHITE_DISC;
   else
     board->player = BLACK_DISC;
+
   board->moves = compute_moves (board->size, *opponent, *player);
-  board->next_move = 0;
+  board->next_move = board->moves;
 
   if ((board->black | board->white) == full[board->size]
       || !board->black || !board->white)
