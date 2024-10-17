@@ -180,7 +180,49 @@ static int score_heuristic (board_t* board, disc_t player) {
 
 
 move_t minimax_player (board_t* board) {
-  return random_player (board);
+  disc_t player;
+  disc_t opponent;
+  switch (board_player (board)) {
+    case WHITE_DISC:
+      player = WHITE_DISC;
+      opponent = BLACK_DISC;
+      break;
+
+    case BLACK_DISC:
+      player = BLACK_DISC;
+      opponent = WHITE_DISC;
+      break;
+
+    default:
+      size_t size = board_size (board);
+      return (move_t) { size, size };
+  }
+
+  size_t move_count = board_count_player_moves (board);
+  if (move_count == 0) {
+    size_t size = board_size (board);
+    return (move_t) { size, size };
+  }
+
+  move_t best_move;
+  int best_move_heu = -100000;
+  for (size_t i = 0; i < move_count; i++) {
+    move_t move = board_next_move (board);
+
+    board_t* next_board = board_copy (board);
+    if (next_board == NULL) { continue; }
+    board_play (next_board, move);
+
+    int heu = score_heuristic (next_board, player);
+    if (heu > best_move_heu) {
+      best_move = move;
+      best_move_heu = heu;
+    }
+
+    board_free (next_board);
+  }
+
+  return best_move;
 }
 
 
