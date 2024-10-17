@@ -1,5 +1,6 @@
 #include "player.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include <err.h>
@@ -7,7 +8,6 @@
 #include <time.h>
 
 
-#define MAX_NAME 255
 #define DEFAULT_NAME "board.txt"
 #define MAX_INPUT_LEN 3
 #define MAX_DIGITS 2
@@ -17,29 +17,45 @@
 static void save_game (board_t* board) {
   fputs("Give a filename to save the game (default: 'board.txt'): ", stdout);
 
-  char filename[MAX_NAME + 1];
-  char ch;
-  size_t len = 0;
-  while (len < MAX_NAME) {
-    ch = getc (stdin);
-    if (ch == '\n' || ch == EOF)
-      break;
-    if (ch == '\t' || ch == ' ')
-      continue;  
-
-    filename[len] = ch;
-    len++;
+  char* input = NULL;
+  size_t buff_size = 0;
+  ssize_t input_len = getline (&input, &buff_size, stdin);
+  if (input_len == -1) {
+    warnx ("couldn't read filename");
+    free (input);
+    return;
   }
-  filename[len] = '\0';    
 
-  if (len == 0) {
-    strncpy (filename, DEFAULT_NAME, MAX_NAME);
-    filename[MAX_NAME] = '\0';
+  size_t name_len;
+  if ((unsigned) input_len > strlen(DEFAULT_NAME)) {
+    name_len = input_len + 1;
+  } else
+    name_len = strlen(DEFAULT_NAME) + 1;
+  char filename[name_len];
+
+  size_t j = 0;
+  for (size_t i = 0; i < (unsigned) input_len; i++) {
+    switch (input[i]) {
+      case '\t':
+      case ' ':
+        break;
+
+      default:
+        filename[j] = input[i];
+        j++;
+    }
   }
+
+  if (j == 0) {
+    strncpy (filename, DEFAULT_NAME, strlen(DEFAULT_NAME) + 1);
+  } else if (filename[j - 1] == '\n')
+    filename[j - 1] = '\0';
+  else
+    filename[j] = '\0';
 
   FILE* fd = fopen (filename, "w");
   if (fd == NULL) {
-    warn ("couldn't open file");
+    warnx ("couldn't open file");
     return;
   }
 
