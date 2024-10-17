@@ -171,6 +171,14 @@ move_t random_player (board_t* board) {
 }
 
 
+static int score_heuristic (board_t* board, disc_t, player) {
+  score_t score = board_score (board);
+  if (player == WHITE_DISC)
+    return score.white - score.black;
+  return score.black - score.white;
+}
+
+
 move_t minimax_player (board_t* board) {
   return random_player (board);
 }
