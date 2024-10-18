@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include <err.h>
+#include <limits.h>
 #include <string.h>
 #include <time.h>
 
@@ -202,7 +203,7 @@ static int min (board_t* board, disc_t player) {
     return max (board, player);
   }
 
-  int worst_move_heu = 100000;
+  int worst_move_heu = INT_MAX;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -227,7 +228,7 @@ static int max (board_t* board, disc_t player) {
     return score_heuristic (board, player);
   }
 
-  int best_move_heu = -100000;
+  int best_move_heu = INT_MIN;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -269,7 +270,7 @@ move_t minimax_player (board_t* board) {
   }
 
   move_t best_move;
-  int best_move_heu = -100000;
+  int best_move_heu = INT_MIN;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -278,7 +279,7 @@ move_t minimax_player (board_t* board) {
     board_play (next_board, move);
 
     int heu = min (next_board, player);
-    if (heu > best_move_heu) {
+    if (heu >= best_move_heu) {
       best_move = move;
       best_move_heu = heu;
     }
