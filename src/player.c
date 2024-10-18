@@ -222,16 +222,13 @@ static int min (board_t* board, disc_t player) {
 
 move_t minimax_player (board_t* board) {
   disc_t player;
-  disc_t opponent;
   switch (board_player (board)) {
     case WHITE_DISC:
       player = WHITE_DISC;
-      opponent = BLACK_DISC;
       break;
 
     case BLACK_DISC:
       player = BLACK_DISC;
-      opponent = WHITE_DISC;
       break;
 
     default:
