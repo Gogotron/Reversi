@@ -47,35 +47,15 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
     WHITE_DISC, white_tactic_name, first_player);
 
   bool resigned = false;
-  bool last_passed = false;
   disc_t player;
   while ((player = board_player (board)) != EMPTY_DISC) {
-    if (board_count_player_moves (board) == 0) {
-      if (player == BLACK_DISC)
-        board_set_player (board, WHITE_DISC);
-      else
-        board_set_player (board, BLACK_DISC);
-
-      if (last_passed) {
-        board_set_player (board, EMPTY_DISC);
-        break;
-      }
-
-      last_passed = true;
-      continue;
-    } else
-      last_passed = false;
-
     move_t move;
     if (player == BLACK_DISC)
       move = (*black) (board);
     else
       move = (*white) (board);
 
-    if (!board_play (board, move)) {
-      resigned = true;
-      break;
-    }
+    resigned = !board_play (board, move);
   }
 
   int outcome;
