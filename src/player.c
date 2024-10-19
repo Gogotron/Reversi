@@ -28,14 +28,14 @@ static void save_game (board_t* board) {
   }
 
   size_t name_len;
-  if ((unsigned) input_len > strlen(DEFAULT_NAME)) {
+  if ((unsigned) input_len > strlen(DEFAULT_NAME))
     name_len = input_len + 1;
-  } else
+  else
     name_len = strlen(DEFAULT_NAME) + 1;
   char filename[name_len];
 
   size_t j = 0;
-  for (size_t i = 0; i < (unsigned) input_len; i++) {
+  for (size_t i = 0; i < (unsigned) input_len; i++)
     switch (input[i]) {
       case '\t':
       case ' ':
@@ -45,11 +45,10 @@ static void save_game (board_t* board) {
         filename[j] = input[i];
         j++;
     }
-  }
 
-  if (j == 0) {
+  if (j == 0)
     strncpy (filename, DEFAULT_NAME, strlen(DEFAULT_NAME) + 1);
-  } else if (filename[j - 1] == '\n')
+  else if (filename[j - 1] == '\n')
     filename[j - 1] = '\0';
   else
     filename[j] = '\0';
@@ -210,7 +209,8 @@ static int min (board_t* board, disc_t player, unsigned int depth) {
     move_t move = board_next_move (board);
 
     board_t* next_board = board_copy (board);
-    if (next_board == NULL) { continue; }
+    if (next_board == NULL)
+      break;
     board_play (next_board, move);
 
     disc_t next_player = board_player (next_board);
@@ -243,7 +243,8 @@ static int max (board_t* board, disc_t player, unsigned int depth) {
     move_t move = board_next_move (board);
 
     board_t* next_board = board_copy (board);
-    if (next_board == NULL) { continue; }
+    if (next_board == NULL)
+      break;
     board_play (next_board, move);
 
     disc_t next_player = board_player (next_board);
@@ -266,20 +267,7 @@ static int max (board_t* board, disc_t player, unsigned int depth) {
 
 
 move_t minimax_player (board_t* board) {
-  disc_t player;
-  switch (board_player (board)) {
-    case WHITE_DISC:
-      player = WHITE_DISC;
-      break;
-
-    case BLACK_DISC:
-      player = BLACK_DISC;
-      break;
-
-    default:
-      size_t size = board_size (board);
-      return (move_t) { size, size };
-  }
+  disc_t player = board_player (board);
 
   size_t move_count = board_count_player_moves (board);
   if (move_count == 0) {
@@ -293,7 +281,8 @@ move_t minimax_player (board_t* board) {
     move_t move = board_next_move (board);
 
     board_t* next_board = board_copy (board);
-    if (next_board == NULL) { continue; }
+    if (next_board == NULL)
+      break;
     board_play (next_board, move);
 
     disc_t next_player = board_player (next_board);
@@ -305,7 +294,7 @@ move_t minimax_player (board_t* board) {
     else
       heu = min (next_board, player, 4);
 
-    if (heu >= best_move_heu) {
+    if (heu > best_move_heu) {
       best_move = move;
       best_move_heu = heu;
     }
