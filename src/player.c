@@ -170,6 +170,7 @@ move_t random_player (board_t* board) {
 
   size_t count = board_count_player_moves (board);
   if (count == 0) {
+    board_set_player (board, EMPTY_DISC);
     size_t size = board_size (board);
     return (move_t) { size, size };
   }

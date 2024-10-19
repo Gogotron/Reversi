@@ -212,7 +212,7 @@ disc_t board_player (const board_t* board) {
 
 
 void board_set_player (board_t* board, const disc_t player) {
-  if (board == NULL || player == EMPTY_DISC)
+  if (board == NULL)
     return;
 
   board->player = player;
@@ -351,7 +351,7 @@ int board_print (const board_t* board, FILE* fd) {
 
   int chars_printed = 0;
   int retval;
-  disc_t player = board_player (board);
+  disc_t player = board->player;
   if (player != EMPTY_DISC) {
     retval = fprintf (fd, "'%c' player's turn.\n\n", player);
     if (chars_printed == EOF)
