@@ -449,17 +449,21 @@ bool board_play (board_t* board, const move_t move) {
   *player |= move_mask | flipped;
   *opponent &= ~flipped;
 
+  board->moves = compute_moves (board->size, *opponent, *player);
+  board->next_move = board->moves;
+
+  if (!board->moves) {
+    board->moves = compute_moves (board->size, *player, *opponent);
+    board->next_move = board->moves;
+    if (!board->moves)
+      board->player = EMPTY_DISC;
+    return true;
+  }
+
   if (board->player == BLACK_DISC)
     board->player = WHITE_DISC;
   else
     board->player = BLACK_DISC;
-
-  board->moves = compute_moves (board->size, *opponent, *player);
-  board->next_move = board->moves;
-
-  if ((board->black | board->white) == full[board->size]
-      || !board->black || !board->white)
-    board->player = EMPTY_DISC;
 
   return true;
 }
