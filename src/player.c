@@ -37,6 +37,7 @@ static void save_game (board_t* board) {
   size_t j = 0;
   for (size_t i = 0; i < (unsigned) input_len; i++)
     switch (input[i]) {
+      case '\n':
       case '\t':
       case ' ':
         break;
@@ -48,8 +49,6 @@ static void save_game (board_t* board) {
 
   if (j == 0)
     strncpy (filename, DEFAULT_NAME, strlen(DEFAULT_NAME) + 1);
-  else if (filename[j - 1] == '\n')
-    filename[j - 1] = '\0';
   else
     filename[j] = '\0';
 
