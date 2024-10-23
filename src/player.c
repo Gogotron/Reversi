@@ -18,41 +18,36 @@
 static void save_game (board_t* board) {
   fputs("Give a filename to save the game (default: 'board.txt'): ", stdout);
 
-  char* input = NULL;
-  size_t buff_size = 0;
-  ssize_t input_len = getline (&input, &buff_size, stdin);
-  if (input_len == -1) {
-    warnx ("couldn't read filename");
-    free (input);
-    return;
-  }
+  char* filename = malloc ((strlen (DEFAULT_NAME) + 1) * sizeof (char));
+  size_t buff_size = strlen (DEFAULT_NAME) + 1;
+  ssize_t input_len = getline (&filename, &buff_size, stdin);
+  if (input_len == -1)
+    strcpy (filename, DEFAULT_NAME);
 
-  size_t name_len;
-  if ((unsigned) input_len > strlen(DEFAULT_NAME))
-    name_len = input_len + 1;
-  else
-    name_len = strlen(DEFAULT_NAME) + 1;
-  char filename[name_len];
-
-  size_t j = 0;
-  for (size_t i = 0; i < (unsigned) input_len; i++)
-    switch (input[i]) {
-      case '\n':
-      case '\t':
+  size_t dest = 0;
+  for (size_t source = 0; source < buff_size; source++) {
+    switch (filename[source]) {
       case ' ':
+      case '\t':
+        continue;
+
+      case '\n':
+      case '\0':
+        filename[dest] = '\0';
         break;
 
       default:
-        filename[j] = input[i];
-        j++;
+        filename[dest] = filename[source];
+        dest++;
+        continue;
     }
-
-  if (j == 0)
-    strncpy (filename, DEFAULT_NAME, strlen(DEFAULT_NAME) + 1);
-  else
-    filename[j] = '\0';
+    break;
+  }
+  if (dest == 0)
+    strcpy (filename, DEFAULT_NAME);
 
   FILE* fd = fopen (filename, "w");
+  free (filename);
   if (fd == NULL) {
     warnx ("couldn't open file");
     return;
