@@ -10,8 +10,6 @@
 
 
 #define DEFAULT_NAME "board.txt"
-#define MAX_INPUT_LEN 3
-#define MAX_DIGITS 2
 #define LOWERCASE 0x20
 
 
@@ -72,66 +70,59 @@ move_t human_player (board_t* board) {
   while (true) {
     fputs ("Give your move (e.g. 'A5' or 'a5'), 'q' or 'Q' to quit: ", stdout);
 
-    char input[MAX_INPUT_LEN + 1];
-    char ch;
-    size_t len;
-    ch = fgetc (stdin);
-    for (len = 0; len < MAX_INPUT_LEN && ch != '\n' && ch != EOF; len++) {
-      input[len] = ch;
-      ch = fgetc (stdin);
-    }
-    input[len] = '\0';
-
-    if (len == 0 && ch == EOF) {
-      fputs ("No stdin.\n", stdout);
-      break;
+    char* line = NULL;
+    size_t line_size = 0;
+    ssize_t input_len = getline (&line, &line_size, stdin);
+    if (input_len == -1) {
+      free (line);
+      goto eof;
     }
 
-    if (ch != '\n' && ch != EOF) {
-      while (ch != '\n' && ch != EOF)
-        ch = fgetc (stdin);
-      fputs ("Input too big. Wrong input, try again!\n", stdout);
-      continue;
+    int scan_len = 0;
+    sscanf (line, " q %n", &scan_len);
+    if (scan_len == input_len) {
+      free (line);
+      goto quit;
     }
-
-    if (len == 1 && (input[0] | LOWERCASE) == 'q')
-      break;
 
     char column;
-    char row_digits[MAX_DIGITS + 1];
-    int matches = sscanf (input, "%c%2[0-9]", &column, row_digits);
-    if (matches < 2) {
-      fputs ("Malformed input. Wrong input, try again!\n", stdout);
-      continue;
+    char row_digits[3];  /* 2 chars for MAX_BOARD_SIZE=10 and one for \0 */
+    scan_len = 0;
+    sscanf (line, " %c %2[0-9] %n", &column, row_digits, &scan_len);
+    free (line);
+
+    if (scan_len != input_len) {
+      goto wrong_input;
     }
 
     column |= LOWERCASE;
     if (column < 'a' || column >= 'a' + (int) size) {
-      fputs ("Column out of bounds. Wrong input, try again!\n", stdout);
-      continue;
+      fputs ("Column out of bounds. ", stdout);
+      goto wrong_input;
     }
 
     size_t row;
     if (row_digits[0] == '0' && row_digits[1] != '\0') {
-      fputs ("Malformed row. Wrong input, try again!\n", stdout);
-      continue;
+      fputs ("Malformed row. ", stdout);
+      goto wrong_input;
     }
 
     row = strtol (row_digits, NULL, 10);
-    if (row > size) {
-      fputs ("Row out of bounds. Wrong input, try again!\n", stdout);
-      continue;
+    if (row > size || row <= 0) {
+      fputs ("Row out of bounds. ", stdout);
+      goto wrong_input;
     }
 
     move_t move = { row - 1, column - 'a' };
-    if (!board_is_move_valid (board, move)) {
-      fputs ("This move is invalid. Wrong input, try again!\n", stdout);
-      continue;
-    }
+    if (board_is_move_valid (board, move))
+      return move;
+    fputs ("This move is invalid. ", stdout);
 
-    return move;
+    wrong_input:
+    fputs ("Wrong input, try again!\n", stdout);
   }
 
+  quit:
   fputs("Quitting, do you want to save this game (y/N)? ", stdout);
 
   char ch;
@@ -143,6 +134,7 @@ move_t human_player (board_t* board) {
       save_game (board);
   }
 
+  eof:
   board_set_player (board, EMPTY_DISC);
   return (move_t) { size, size };
 }
