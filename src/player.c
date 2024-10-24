@@ -21,33 +21,24 @@ static void save_game (board_t* board) {
   char* filename = malloc ((strlen (DEFAULT_NAME) + 1) * sizeof (char));
   size_t buff_size = strlen (DEFAULT_NAME) + 1;
   ssize_t input_len = getline (&filename, &buff_size, stdin);
-  if (input_len == -1)
-    strcpy (filename, DEFAULT_NAME);
 
-  size_t dest = 0;
-  for (size_t source = 0; source < buff_size; source++) {
-    switch (filename[source]) {
-      case ' ':
-      case '\t':
-        continue;
+  ssize_t spaces;
+  for (spaces = 0; spaces < input_len; spaces++)
+    if (filename[spaces] != ' '
+        && filename[spaces] != '\t'
+        && filename[spaces] != '\n')
+      break;
 
-      case '\n':
-      case '\0':
-        filename[dest] = '\0';
-        break;
-
-      default:
-        filename[dest] = filename[source];
-        dest++;
-        continue;
-    }
-    break;
+  FILE* fd;
+  if (spaces >= input_len)
+    fd = fopen (DEFAULT_NAME, "w");
+  else {
+    if (filename[input_len-1] == '\n')
+      filename[input_len-1] = '\0';
+    fd = fopen (filename + spaces, "w");
   }
-  if (dest == 0)
-    strcpy (filename, DEFAULT_NAME);
-
-  FILE* fd = fopen (filename, "w");
   free (filename);
+
   if (fd == NULL) {
     warnx ("couldn't open file");
     return;
