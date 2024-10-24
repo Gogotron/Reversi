@@ -125,13 +125,20 @@ move_t human_player (board_t* board) {
   quit:
   fputs("Quitting, do you want to save this game (y/N)? ", stdout);
 
-  char ch;
-  while ((ch = getc (stdin)) == ' ' || ch == '\t');
+  char* line = NULL;
+  size_t line_size = 0;
+  ssize_t input_len = getline (&line, &line_size, stdin);
+  if (input_len == -1) {
+    free (line);
+    goto eof;
+  }
 
-  if (ch != '\n' && ch != EOF) {
-    char ch_next = getc (stdin);
-    if ((ch | LOWERCASE) == 'y' && (ch_next == '\n' || ch_next == EOF))
-      save_game (board);
+  int scan_len = 0;
+  char option;
+  sscanf (line, " %c %n", &option, &scan_len);
+  if (scan_len == input_len && (option | LOWERCASE) == 'y') {
+    free (line);
+    save_game (board);
   }
 
   eof:
