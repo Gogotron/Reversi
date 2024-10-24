@@ -5,7 +5,7 @@ all: build
 build:
 	@cd src && $(MAKE)
 	@cp -f src/$(EXE) .
-	@cp -f src/board_tests tests
+	@cp -f src/$(EXE) tests
 
 check: build
 	@cd tests && $(MAKE)

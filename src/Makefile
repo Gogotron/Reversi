@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -std=gnu11 -O2
 CPPFLAGS = -I$(INC_DIR)
 LDFLAGS = 
 
-all: reversi board_tests
+all: reversi
 
 reversi: reversi.o player.o board.o
 	$(CC) $(CFLAGS) $(CPPFLAGS) -o $@ $^ $(LDFLAGS)
@@ -17,14 +17,8 @@ player.o: player.c $(INC_DIR)/player.h $(INC_DIR)/board.h
 board.o: board.c $(INC_DIR)/board.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
-board_tests: board_tests.o board.o
-	$(CC) -std=c11 -g -o $@ $^
-
-board_tests.o: board_tests.c $(INC_DIR)/board.h
-	$(CC) -std=c11 -g $(CPPFLAGS) -c -o $@ $<
-
 clean:
-	@rm -f *.o reversi board_tests
+	@rm -f *.o reversi
 
 help:
 	@echo "Makefile usage :"
