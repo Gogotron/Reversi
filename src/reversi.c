@@ -97,7 +97,7 @@ static board_t* file_parser (const char* filename) {
   /* Read player */
   disc_t player = EMPTY_DISC;
   bool comment = false;
-  char ch;
+  int ch;
   do {
     ch = getc (fd);
     if (comment) {
@@ -192,6 +192,8 @@ static board_t* file_parser (const char* filename) {
         if (row == 0) {
           size = column;
           board = board_alloc (size, player);
+          if (board == NULL)
+            return NULL;
           for (size_t column = 0; column < size; column++)
             board_set (board, first_row[column], 0, column);
         }
@@ -234,12 +236,6 @@ static board_t* file_parser (const char* filename) {
 }
 
 
-static void invalid_argument (char* argument, char* option) {
-  fprintf (stderr, "invalid argument '%s' for option '%s'", argument, option);
-  exit (EXIT_FAILURE);
-}
-
-
 int main (int argc, char* argv[]) {
   int optc;
   const char* opts = "s:b::w::cvVh";
@@ -265,7 +261,7 @@ int main (int argc, char* argv[]) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
         if (board_size < MIN_BOARD_SIZE || board_size > MAX_BOARD_SIZE)
-          invalid_argument (optarg, "size");
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "size");
         break;
 
       case 'b': /* black AI */
@@ -273,7 +269,7 @@ int main (int argc, char* argv[]) {
           break;
         black_tactic = atoi (optarg);
         if (black_tactic < 0 || black_tactic >= NUMBER_OF_TACTICS)
-          invalid_argument (optarg, "black-ai");
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "black-ai");
         break;
 
       case 'w': /* white AI */
@@ -281,7 +277,7 @@ int main (int argc, char* argv[]) {
           break;
         white_tactic = atoi (optarg);
         if (white_tactic < 0 || white_tactic >= NUMBER_OF_TACTICS)
-          invalid_argument (optarg, "white-ai");
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "white-ai");
         break;
 
       case 'c': /* contest */
