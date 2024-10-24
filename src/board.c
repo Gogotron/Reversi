@@ -307,26 +307,42 @@ int board_print (const board_t* board, FILE* fd) {
   else
     moves = board->moves;
 
-  size_t size = board_size (board);
-  char grid[(size + 1) * ((size + 1) * 2 + 1) + 1];
-  size_t index = 0;
-  /* Write top row of letters */
-  grid[0] = ' '; grid[1] = ' ';
-  index += 2;
-  for (size_t column = 0; column < size; column++) {
-    if (snprintf (grid + index, 3, " %c", (char) ('A' + column)) < 0)
+  int retval;
+  int chars_printed;
+
+  disc_t player = board->player;
+  if (player != EMPTY_DISC) {
+    retval = fprintf (fd, "'%c' player's turn.\n\n", player);
+    if (retval < 0)
       return -1;
-    index += 2;
+    chars_printed += retval;
   }
-  grid[index] = '\n';
-  index++;
+
+  retval = fprintf (fd, "  ");
+  if (retval < 0)
+    return -1;
+  chars_printed += retval;
+
+  size_t size = board_size (board);
+  /* Write top row of letters */
+  for (size_t column = 0; column < size; column++) {
+    retval = fprintf (fd, " %c", (char) ('A' + column));
+    if (retval < 0)
+      return -1;
+    chars_printed += retval;
+  }
+  retval = fprintf (fd, "\n");
+  if (retval < 0)
+    return -1;
+  chars_printed += retval;
 
   bitboard_t mask = 1;
   for (size_t row = 0; row < size; row++) {
     /* Write left row index */
-    if (snprintf (grid + index, 3, "%2ld", row + 1) < 0)
+    retval = fprintf (fd, "%2ld", row + 1);
+    if (retval < 0)
       return -1;
-    index += 2;
+    chars_printed += retval;
     /* Write row */
     for (size_t column = 0; column < size; column++) {
       disc_t disc = EMPTY_DISC;
@@ -336,35 +352,29 @@ int board_print (const board_t* board, FILE* fd) {
         disc = WHITE_DISC;
       else if (moves & mask)
         disc = HINT_DISC;
-      if (snprintf (grid + index, 3, " %c", disc) < 0)
+      retval = fprintf (fd, " %c", disc);
+      if (retval < 0)
         return -1;
-      index += 2;
+      chars_printed += retval;
       mask <<= 1;
     }
-    grid[index] = '\n';
-    index++;
-    mask <<= 1;
-  }
-  grid[index] = '\0';
-
-  int chars_printed = 0;
-  int retval;
-  disc_t player = board->player;
-  if (player != EMPTY_DISC) {
-    retval = fprintf (fd, "'%c' player's turn.\n\n", player);
-    if (chars_printed == EOF)
+    retval = fprintf (fd, "\n");
+    if (retval < 0)
       return -1;
     chars_printed += retval;
+    mask <<= 1;
   }
 
   score_t score = board_score (board);
-  retval = fprintf (fd,
-      "%s"
+  /*int chars_printed = fprintf (fd,
+      "'%c' player's turn.\n"
       "\n"
+      "%s"
+      "\n"*/
+  retval = fprintf (fd,
       "Score: '%c' = %d, '%c' = %d\n",
-      grid,
       BLACK_DISC, score.black, WHITE_DISC, score.white);
-  if (chars_printed == EOF)
+  if (retval < 0)
     return -1;
   chars_printed += retval;
 
