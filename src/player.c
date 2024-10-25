@@ -64,8 +64,17 @@ static void save_game (board_t* board) {
 
 
 move_t human_player (board_t* board) {
-  board_print (board, stdout);
+  if (board == NULL)
+    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
+
+  size_t move_count = board_count_player_moves (board);
   size_t size = board_size (board);
+  if (move_count == 0) {
+    board_set_player (board, EMPTY_DISC);
+    return (move_t) { size, size };
+  }
+
+  board_print (board, stdout);
 
   while (true) {
     fputs ("Give your move (e.g. 'A5' or 'a5'), 'q' or 'Q' to quit: ", stdout);
@@ -151,8 +160,8 @@ move_t random_player (board_t* board) {
   if (board == NULL)
     return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
 
-  size_t count = board_count_player_moves (board);
-  if (count == 0) {
+  size_t move_count = board_count_player_moves (board);
+  if (move_count == 0) {
     board_set_player (board, EMPTY_DISC);
     size_t size = board_size (board);
     return (move_t) { size, size };
@@ -165,7 +174,7 @@ move_t random_player (board_t* board) {
   }
 
   move_t move;
-  int r = rand () % count;
+  int r = rand () % move_count;
   for (int i = 0; i <= r; i++)
     move = board_next_move (board);
   return move;
@@ -174,6 +183,7 @@ move_t random_player (board_t* board) {
 
 static int score_heuristic (board_t* board, disc_t player) {
   score_t score = board_score (board);
+
   if (player == WHITE_DISC)
     return score.white - score.black;
   return score.black - score.white;
@@ -187,8 +197,8 @@ static int min (board_t* board, disc_t player, unsigned int depth) {
     return score_heuristic (board, player);
   depth--;
 
-  int worst_move_heu = INT_MAX;
   size_t move_count = board_count_player_moves (board);
+  int worst_move_heu = INT_MAX;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -219,8 +229,8 @@ static int max (board_t* board, disc_t player, unsigned int depth) {
     return score_heuristic (board, player);
   depth--;
 
-  int best_move_heu = INT_MIN;
   size_t move_count = board_count_player_moves (board);
+  int best_move_heu = INT_MIN;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -247,12 +257,20 @@ static int max (board_t* board, disc_t player, unsigned int depth) {
 
 
 move_t minimax_player (board_t* board) {
-  disc_t player = board_player (board);
+  if (board == NULL)
+    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
 
+  size_t move_count = board_count_player_moves (board);
+  if (move_count == 0) {
+    board_set_player (board, EMPTY_DISC);
+    size_t size = board_size (board);
+    return (move_t) { size, size };
+  }
+
+  disc_t player = board_player (board);
 
   move_t best_move = (move_t) { board_size (board), board_size (board) };
   int best_move_heu = INT_MIN;
-  size_t move_count = board_count_player_moves (board);
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -287,8 +305,8 @@ static int min_ab (board_t* board, disc_t player, unsigned int depth, int alpha,
     return score_heuristic (board, player);
   depth--;
 
-  int worst_move_heu = INT_MAX;
   size_t move_count = board_count_player_moves (board);
+  int worst_move_heu = INT_MAX;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -327,8 +345,8 @@ static int max_ab (board_t* board, disc_t player, unsigned int depth, int alpha,
     return score_heuristic (board, player);
   depth--;
 
-  int best_move_heu = INT_MIN;
   size_t move_count = board_count_player_moves (board);
+  int best_move_heu = INT_MIN;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
@@ -363,13 +381,22 @@ static int max_ab (board_t* board, disc_t player, unsigned int depth, int alpha,
 
 
 move_t minimax_ab_player (board_t* board) {
+  if (board == NULL)
+    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
+
+  size_t move_count = board_count_player_moves (board);
+  if (move_count == 0) {
+    board_set_player (board, EMPTY_DISC);
+    size_t size = board_size (board);
+    return (move_t) { size, size };
+  }
+
   disc_t player = board_player (board);
   int alpha = INT_MIN;
   int beta = INT_MAX;
 
   move_t best_move = (move_t) { board_size (board), board_size (board) };
   int best_move_heu = INT_MIN;
-  size_t move_count = board_count_player_moves (board);
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
 
