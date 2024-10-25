@@ -47,6 +47,24 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
     WHITE_DISC, white_tactic_name, first_player);
 
   bool resigned = false;
+
+  if (board_count_player_moves (board) == 0) {
+    switch (board_player (board)) {
+      case BLACK_DISC:
+        board_set_player (board, WHITE_DISC);
+        break;
+
+      case WHITE_DISC:
+        board_set_player (board, BLACK_DISC);
+        break;
+
+      default:
+        goto game_end;
+    }
+    if (board_count_player_moves (board) == 0)
+      goto game_end;
+  }
+
   disc_t player;
   while ((player = board_player (board)) != EMPTY_DISC) {
     move_t move;
@@ -57,6 +75,8 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
 
     resigned = !board_play (board, move);
   }
+
+  game_end:
 
   int outcome;
   if (resigned) {
