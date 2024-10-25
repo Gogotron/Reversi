@@ -280,6 +280,130 @@ move_t minimax_player (board_t* board) {
 }
 
 
+static int max_ab (board_t* board, disc_t player, unsigned int depth, int alpha, int beta);
+
+static int min_ab (board_t* board, disc_t player, unsigned int depth, int alpha, int beta) {
+  if (depth == 0 || board_player (board) == EMPTY_DISC)
+    return score_heuristic (board, player);
+  depth--;
+
+  int worst_move_heu = INT_MAX;
+  size_t move_count = board_count_player_moves (board);
+  for (size_t i = 0; i < move_count; i++) {
+    move_t move = board_next_move (board);
+
+    board_t* next_board = board_copy (board);
+    if (next_board == NULL)
+      break;
+    board_play (next_board, move);
+
+    disc_t next_player = board_player (next_board);
+    int heu;
+    if (next_player == player)
+      heu = max_ab (next_board, player, depth, alpha, beta);
+    else
+      heu = min_ab (next_board, player, depth, alpha, beta);
+
+    if (heu < worst_move_heu) {
+      worst_move_heu = heu;
+      if (worst_move_heu < beta)
+        beta = worst_move_heu;
+
+      if (alpha >= beta) {
+        board_free (next_board);
+        break;
+      }
+    }
+
+    board_free (next_board);
+  }
+
+  return worst_move_heu;
+}
+
+
+static int max_ab (board_t* board, disc_t player, unsigned int depth, int alpha, int beta) {
+  if (depth == 0 || board_player (board) == EMPTY_DISC)
+    return score_heuristic (board, player);
+  depth--;
+
+  int best_move_heu = INT_MIN;
+  size_t move_count = board_count_player_moves (board);
+  for (size_t i = 0; i < move_count; i++) {
+    move_t move = board_next_move (board);
+
+    board_t* next_board = board_copy (board);
+    if (next_board == NULL)
+      break;
+    board_play (next_board, move);
+
+    disc_t next_player = board_player (next_board);
+    int heu;
+    if (next_player == player)
+      heu = max_ab (next_board, player, depth, alpha, beta);
+    else
+      heu = min_ab (next_board, player, depth, alpha, beta);
+
+    if (heu > best_move_heu) {
+      best_move_heu = heu;
+      if (best_move_heu > alpha)
+        alpha = best_move_heu;
+
+      if (alpha >= beta) {
+        board_free (next_board);
+        break;
+      }
+    }
+
+    board_free (next_board);
+  }
+
+  return best_move_heu;
+}
+
+
+move_t minimax_ab_player (board_t* board) {
+  disc_t player = board_player (board);
+  int alpha = INT_MIN;
+  int beta = INT_MAX;
+
+  move_t best_move = (move_t) { board_size (board), board_size (board) };
+  int best_move_heu = INT_MIN;
+  size_t move_count = board_count_player_moves (board);
+  for (size_t i = 0; i < move_count; i++) {
+    move_t move = board_next_move (board);
+
+    board_t* next_board = board_copy (board);
+    if (next_board == NULL)
+      break;
+    board_play (next_board, move);
+
+    disc_t next_player = board_player (next_board);
+    int heu;
+    if (next_player == player)
+      heu = max_ab (next_board, player, 8, alpha, beta);
+    else
+      heu = min_ab (next_board, player, 8, alpha, beta);
+
+    if (heu > best_move_heu) {
+      best_move = move;
+      best_move_heu = heu;
+      if (best_move_heu > alpha)
+        alpha = best_move_heu;
+
+      if (alpha >= beta) {
+        board_free (next_board);
+        break;
+      }
+    }
+
+    board_free (next_board);
+  }
+
+  return best_move;
+}
+
+
 move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
-  human_player, random_player, minimax_player
+  human_player, random_player, minimax_ab_player
 };

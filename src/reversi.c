@@ -352,7 +352,7 @@ int main (int argc, char* argv[]) {
     err (EXIT_FAILURE, "out of memory");
 
   if (contest_mode) {
-    move_t move = minimax_player (board);
+    move_t move = minimax_ab_player (board);
     printf ("%c%ld\n", (char) ('a' + move.column), move.row + 1);
   } else
     game (tactics[black_tactic], tactics[white_tactic], board);
