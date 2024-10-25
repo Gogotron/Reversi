@@ -113,6 +113,7 @@ static bitboard_t compute_moves (const size_t size, const bitboard_t player,
 
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
     candidates = opponent & shifts[dir] (size, player);
+
     while (candidates) {
       moves |= empty & shifts[dir] (size, candidates);
       candidates = opponent & shifts[dir] (size, candidates);

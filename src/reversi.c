@@ -192,8 +192,10 @@ static board_t* file_parser (const char* filename) {
         if (row == 0) {
           size = column;
           board = board_alloc (size, player);
-          if (board == NULL)
-            return NULL;
+          if (board == NULL) {
+            fclose (fd);
+            errx (EXIT_FAILURE, "error: out of memory");
+          }
           for (size_t column = 0; column < size; column++)
             board_set (board, first_row[column], 0, column);
         }
