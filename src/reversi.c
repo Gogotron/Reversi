@@ -260,7 +260,7 @@ static board_t* file_parser (const char* filename) {
 
 int main (int argc, char* argv[]) {
   int optc;
-  const char* opts = "s:b::w::cvVh";
+  const char* opts = "t:s:b::w::cvVh";
 
   const struct option long_opts[] = {
     { "size",     required_argument, NULL, 's' },
@@ -288,6 +288,9 @@ int main (int argc, char* argv[]) {
         break;
 
       case 't': /* timeout */
+        player_timeout = atoi (optarg);
+        if (player_timeout < 1)
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "timeout");
         break;
 
       case 'b': /* black AI */
