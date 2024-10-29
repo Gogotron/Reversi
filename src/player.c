@@ -18,7 +18,7 @@ int player_timeout = DEFAULT_TIMEOUT;
 
 
 static void save_game (board_t* board) {
-  fputs("Give a filename to save the game (default: 'board.txt'): ", stdout);
+  fputs ("Give a filename to save the game (default: 'board.txt'): ", stdout);
 
   char* filename = malloc ((strlen (DEFAULT_NAME) + 1) * sizeof (char));
   size_t buff_size = strlen (DEFAULT_NAME) + 1;
@@ -35,8 +35,8 @@ static void save_game (board_t* board) {
   if (spaces >= input_len)
     fd = fopen (DEFAULT_NAME, "w");
   else {
-    if (filename[input_len-1] == '\n')
-      filename[input_len-1] = '\0';
+    if (filename[input_len - 1] == '\n')
+      filename[input_len - 1] = '\0';
     fd = fopen (filename + spaces, "w");
   }
   free (filename);
@@ -136,7 +136,7 @@ move_t human_player (board_t* board) {
   }
 
   quit:
-  fputs("Quitting, do you want to save this game (y/N)? ", stdout);
+  fputs ("Quitting, do you want to save this game (y/N)? ", stdout);
 
   char* line = NULL;
   size_t line_size = 0;
@@ -149,8 +149,8 @@ move_t human_player (board_t* board) {
   int scan_len = 0;
   char option;
   sscanf (line, " %c %n", &option, &scan_len);
+  free (line);
   if (scan_len == input_len && (option | LOWERCASE) == 'y') {
-    free (line);
     save_game (board);
   }
 
@@ -173,7 +173,7 @@ move_t random_player (board_t* board) {
 
   static bool seed_initialized = false;
   if (!seed_initialized) {
-    srand(time(NULL));
+    srand (time (NULL));
     seed_initialized = true;
   }
 

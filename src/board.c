@@ -338,6 +338,7 @@ int board_print (const board_t* board, FILE* fd) {
         disc = WHITE_DISC;
       else if (moves & mask)
         disc = HINT_DISC;
+
       retval = fprintf (fd, " %c", disc);
       if (retval < 0)
         return -1;

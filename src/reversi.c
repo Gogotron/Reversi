@@ -66,7 +66,7 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
   }
 
   disc_t player;
-  while ((player = board_player (board)) != EMPTY_DISC) {
+  while ((player = board_player (board)) != EMPTY_DISC && !resigned) {
     move_t move;
     if (player == BLACK_DISC)
       move = (*black) (board);
@@ -284,7 +284,8 @@ int main (int argc, char* argv[]) {
       case 's': /* size */
         board_size = atoi (optarg) * 2;
         if (board_size < MIN_BOARD_SIZE || board_size > MAX_BOARD_SIZE)
-          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "size");
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'",
+                optarg, "size");
         break;
 
       case 't': /* timeout */
@@ -298,7 +299,8 @@ int main (int argc, char* argv[]) {
           break;
         black_tactic = atoi (optarg);
         if (black_tactic < 0 || black_tactic >= NUMBER_OF_TACTICS)
-          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "black-ai");
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'",
+                optarg, "black-ai");
         break;
 
       case 'w': /* white AI */
@@ -306,7 +308,8 @@ int main (int argc, char* argv[]) {
           break;
         white_tactic = atoi (optarg);
         if (white_tactic < 0 || white_tactic >= NUMBER_OF_TACTICS)
-          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'", optarg, "white-ai");
+          errx (EXIT_FAILURE, "invalid argument '%s' for option '%s'",
+              optarg, "white-ai");
         break;
 
       case 'c': /* contest */
@@ -349,13 +352,11 @@ int main (int argc, char* argv[]) {
   board_t* board;
   if (optind < argc) {
     char* pathname = argv[optind];
-    if (access (pathname, R_OK)) {
+    if (access (pathname, R_OK))
       err (EXIT_FAILURE, "%s", pathname);
-    }
     board = file_parser (pathname);
-  } else {
+  } else
     board = board_init (board_size);
-  }
   if (board == NULL)
     err (EXIT_FAILURE, "out of memory");
 
