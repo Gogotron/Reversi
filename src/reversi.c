@@ -66,6 +66,7 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
   }
 
   disc_t player;
+  disc_t last_player;
   while ((player = board_player (board)) != EMPTY_DISC && !resigned) {
     move_t move;
     if (player == BLACK_DISC)
@@ -74,13 +75,14 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
       move = (*white) (board);
 
     resigned = !board_play (board, move);
+    last_player = player;
   }
 
   game_end:
 
   int outcome;
   if (resigned) {
-    if (player == BLACK_DISC) {
+    if (last_player == BLACK_DISC) {
       printf ("Player '%c' resigned. Player '%c' wins the game.\n",
           BLACK_DISC, WHITE_DISC);
       outcome = -1;
