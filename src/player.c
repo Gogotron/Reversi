@@ -282,7 +282,7 @@ move_t minimax_player (board_t* board) {
 
   disc_t player = board_player (board);
 
-  move_t best_move = (move_t) { board_size (board), board_size (board) };
+  move_t best_move;
   int best_move_heu = INT_MIN;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
@@ -306,6 +306,9 @@ move_t minimax_player (board_t* board) {
 
     board_free (next_board);
   }
+
+  if (best_move_heu == INT_MIN)
+    return random_player (board);
 
   return best_move;
 }
@@ -409,7 +412,7 @@ move_t minimax_ab_player (board_t* board) {
   int alpha = INT_MIN;
   int beta = INT_MAX;
 
-  move_t best_move = (move_t) { board_size (board), board_size (board) };
+  move_t best_move;
   int best_move_heu = INT_MIN;
   for (size_t i = 0; i < move_count; i++) {
     move_t move = board_next_move (board);
@@ -440,6 +443,9 @@ move_t minimax_ab_player (board_t* board) {
 
     board_free (next_board);
   }
+
+  if (best_move_heu == INT_MIN)
+    return random_player (board);
 
   return best_move;
 }
