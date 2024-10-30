@@ -67,7 +67,7 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
 
   disc_t player;
   disc_t last_player;
-  while ((player = board_player (board)) != EMPTY_DISC && !resigned) {
+  while ((player = board_player (board)) != EMPTY_DISC) {
     move_t move;
     if (player == BLACK_DISC)
       move = (*black) (board);
