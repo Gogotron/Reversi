@@ -21,8 +21,8 @@ int player_timeout = DEFAULT_TIMEOUT;
 static void save_game (board_t* board) {
   fputs ("Give a filename to save the game (default: 'board.txt'): ", stdout);
 
-  char* filename = malloc ((strlen (DEFAULT_NAME) + 1) * sizeof (char));
-  size_t buff_size = strlen (DEFAULT_NAME) + 1;
+  char* filename = NULL;
+  size_t buff_size = 0;
   ssize_t input_len = getline (&filename, &buff_size, stdin);
 
   ssize_t spaces;
