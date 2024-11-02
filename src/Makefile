@@ -1,5 +1,5 @@
 INC_DIR = ../include
-CFLAGS = -Wall -Wextra -std=gnu11 -O2
+CFLAGS = -Wall -Wextra -std=c11 -O2
 CPPFLAGS = -I$(INC_DIR)
 LDFLAGS = 
 
