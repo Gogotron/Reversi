@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #include <err.h>
 #include <limits.h>
@@ -174,7 +175,7 @@ move_t random_player (board_t* board) {
 
   static bool seed_initialized = false;
   if (!seed_initialized) {
-    srand (time (NULL));
+    srand (time (NULL) * getpid ());
     seed_initialized = true;
   }
 
@@ -450,8 +451,3 @@ move_t minimax_ab_player (board_t* board) {
 
   return best_move;
 }
-
-
-move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
-  human_player, random_player, minimax_ab_player
-};

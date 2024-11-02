@@ -9,7 +9,6 @@
 /* Min/Max width board */
 #define MIN_BOARD_SIZE 2
 #define MAX_BOARD_SIZE 10
-#define DEFAULT_BOARD_SIZE 8
 
 
 /* Board discs */

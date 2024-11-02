@@ -12,6 +12,11 @@
 #include "player.h"
 
 
+#define DEFAULT_BOARD_SIZE 8
+#define NUMBER_OF_TACTICS 3
+#define DEFAULT_TACTIC 0
+
+
 static bool verbose = false;
 
 
@@ -277,6 +282,9 @@ int main (int argc, char* argv[]) {
   };
 
   size_t board_size = DEFAULT_BOARD_SIZE;
+  move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
+    human_player, random_player, minimax_ab_player
+  };
   int black_tactic = DEFAULT_TACTIC;
   int white_tactic = DEFAULT_TACTIC;
   bool contest_mode = false;

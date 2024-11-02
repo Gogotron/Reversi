@@ -4,10 +4,6 @@
 #include <board.h>
 
 
-#define NUMBER_OF_TACTICS 3
-#define DEFAULT_TACTIC 0
-
-
 extern int player_timeout;
 
 
@@ -24,9 +20,10 @@ move_t random_player (board_t* board);
 
 
 /* Attempts to calculate the best move */
+move_t minimax_player (board_t* board);
+
+
+/* Attempts to calculate the best move more efficiently */
 move_t minimax_ab_player (board_t* board);
-
-
-extern move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*);
 
 #endif /* PLAYER_H */
