@@ -80,6 +80,9 @@ move_t human_player (board_t* board) {
     return (move_t) { size, size };
   }
 
+  if (move_count == 1)
+    return board_next_move (board);
+
   board_print (board, stdout);
 
   while (true) {
