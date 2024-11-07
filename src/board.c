@@ -227,8 +227,10 @@ disc_t board_get (const board_t* board,
   bitboard_t mask = set_bitboard (board->size, row, column);
   if (board->black & mask)
     return BLACK_DISC;
+
   if (board->white & mask)
     return WHITE_DISC;
+
   return EMPTY_DISC;
 }
 
@@ -420,6 +422,7 @@ bool board_play (board_t* board, const move_t move) {
 
   if (board->moves == NOT_UPDATED)
     board->moves = compute_moves (board->size, *player, *opponent);
+
   if (!board_is_move_valid (board, move))
     return false;
 
