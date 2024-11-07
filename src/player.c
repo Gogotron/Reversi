@@ -1,4 +1,3 @@
-#define _GNU_SOURCE
 #include "player.h"
 
 #include <stdio.h>

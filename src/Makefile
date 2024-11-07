@@ -1,6 +1,6 @@
 INC_DIR = ../include
 CFLAGS = -Wall -Wextra -std=c11 -O2
-CPPFLAGS = -I$(INC_DIR)
+CPPFLAGS = -I$(INC_DIR) -D_GNU_SOURCE
 LDFLAGS = 
 
 all: reversi
