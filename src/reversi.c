@@ -20,24 +20,7 @@
 static bool verbose = false;
 
 
-static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
-                 board_t* board) {
-  char* black_tactic_name;
-  if (black == human_player)
-    black_tactic_name = "human";
-  else if (black == random_player)
-    black_tactic_name = "random";
-  else
-    black_tactic_name = "minimax";
-
-  char* white_tactic_name;
-  if (white == human_player)
-    white_tactic_name = "human";
-  else if (white == random_player)
-    white_tactic_name = "random";
-  else
-    white_tactic_name = "minimax";
-
+static int game (tactic_t black, tactic_t white, board_t* board) {
   char* first_player;
   if (board_player(board) == BLACK_DISC)
       first_player = "Black";
@@ -48,8 +31,8 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
     "Welcome to this reversi game!\n"
     "Black player (%c) is %s and white player (%c) is %s.\n"
     "%s player starts!\n",
-    BLACK_DISC, black_tactic_name,
-    WHITE_DISC, white_tactic_name, first_player);
+    BLACK_DISC, black.name,
+    WHITE_DISC, white.name, first_player);
 
   bool resigned = false;
 
@@ -75,9 +58,9 @@ static int game (move_t (*black) (board_t*), move_t (*white) (board_t*),
   while ((player = board_player (board)) != EMPTY_DISC) {
     move_t move;
     if (player == BLACK_DISC)
-      move = (*black) (board);
+      move = (*black.func) (board);
     else
-      move = (*white) (board);
+      move = (*white.func) (board);
 
     resigned = !board_play (board, move);
     last_player = player;
@@ -282,8 +265,8 @@ int main (int argc, char* argv[]) {
   };
 
   size_t board_size = DEFAULT_BOARD_SIZE;
-  move_t (*tactics[NUMBER_OF_TACTICS]) (board_t*) = {
-    human_player, random_player, minimax_ab_player
+  tactic_t tactics[NUMBER_OF_TACTICS] = {
+    tactic_human, tactic_random, tactic_minimax_ab
   };
   int black_tactic = DEFAULT_TACTIC;
   int white_tactic = DEFAULT_TACTIC;
@@ -371,7 +354,7 @@ int main (int argc, char* argv[]) {
     err (EXIT_FAILURE, "out of memory");
 
   if (contest_mode) {
-    move_t move = minimax_ab_player (board);
+    move_t move = tactic_minimax_ab.func (board);
     printf ("%c%ld\n", (char) ('a' + move.column), move.row + 1);
   } else
     game (tactics[black_tactic], tactics[white_tactic], board);

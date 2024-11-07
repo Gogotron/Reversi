@@ -11,19 +11,16 @@ extern int player_timeout;
  * depending on the given board. */
 
 
-/* Prompts the user for a move */
-move_t human_player (board_t* board);
+typedef struct {
+  char* name;
+  move_t (*func) (board_t *);
+} tactic_t;
 
 
-/* Returns a random move */
-move_t random_player (board_t* board);
+extern tactic_t tactic_human;
+extern tactic_t tactic_random;
+extern tactic_t tactic_minimax;
+extern tactic_t tactic_minimax_ab;
 
-
-/* Attempts to calculate the best move */
-move_t minimax_player (board_t* board);
-
-
-/* Attempts to calculate the best move more efficiently */
-move_t minimax_ab_player (board_t* board);
 
 #endif /* PLAYER_H */

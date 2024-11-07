@@ -455,3 +455,9 @@ move_t minimax_ab_player (board_t* board) {
 
   return best_move;
 }
+
+
+tactic_t tactic_human = { "human", human_player };
+tactic_t tactic_random = { "random", random_player };
+tactic_t tactic_minimax = { "minimax", minimax_player };
+tactic_t tactic_minimax_ab = { "minimax alpha/beta", minimax_ab_player };
