@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+#include <ctype.h>
 #include <err.h>
 #include <limits.h>
 #include <string.h>
@@ -27,9 +28,7 @@ static void save_game (board_t* board) {
 
   ssize_t spaces;
   for (spaces = 0; spaces < input_len; spaces++)
-    if (filename[spaces] != ' '
-        && filename[spaces] != '\t'
-        && filename[spaces] != '\n')
+    if (!isspace(filename[spaces]))
       break;
 
   FILE* fd;
