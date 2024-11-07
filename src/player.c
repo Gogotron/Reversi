@@ -22,22 +22,25 @@ int player_timeout = DEFAULT_TIMEOUT;
 static void save_game (board_t* board) {
   fputs ("Give a filename to save the game (default: 'board.txt'): ", stdout);
 
+  FILE* fd;
   char* filename = NULL;
   size_t buff_size = 0;
   ssize_t input_len = getline (&filename, &buff_size, stdin);
-
-  ssize_t spaces;
-  for (spaces = 0; spaces < input_len; spaces++)
-    if (!isspace(filename[spaces]))
-      break;
-
-  FILE* fd;
-  if (spaces >= input_len)
+  if (input_len == -1)
     fd = fopen (DEFAULT_NAME, "w");
   else {
-    if (filename[input_len - 1] == '\n')
-      filename[input_len - 1] = '\0';
-    fd = fopen (filename + spaces, "w");
+    ssize_t spaces;
+    for (spaces = 0; spaces < input_len; spaces++)
+      if (!isspace(filename[spaces]))
+        break;
+
+    if (spaces >= input_len)
+      fd = fopen (DEFAULT_NAME, "w");
+    else {
+      if (filename[input_len - 1] == '\n')
+        filename[input_len - 1] = '\0';
+      fd = fopen (filename + spaces, "w");
+    }
   }
   free (filename);
 
