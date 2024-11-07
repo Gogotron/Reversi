@@ -305,7 +305,7 @@ int main (int argc, char* argv[]) {
         break;
 
       case 'b': /* black AI */
-        if (optarg == 0)
+        if (optarg == NULL)
           break;
         black_tactic = atoi (optarg);
         if (black_tactic < 0 || black_tactic >= NUMBER_OF_TACTICS)
@@ -314,7 +314,7 @@ int main (int argc, char* argv[]) {
         break;
 
       case 'w': /* white AI */
-        if (optarg == 0)
+        if (optarg == NULL)
           break;
         white_tactic = atoi (optarg);
         if (white_tactic < 0 || white_tactic >= NUMBER_OF_TACTICS)
