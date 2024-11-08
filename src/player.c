@@ -210,9 +210,9 @@ static int score_heuristic (board_t* board, disc_t player) {
 }
 
 
-static int max (board_t* board, disc_t player, unsigned int depth, move_t* ret_move);
+static int max (board_t* board, const disc_t player, unsigned int depth, move_t* ret_move);
 
-static int min (board_t* board, disc_t player, unsigned int depth, move_t* ret_move) {
+static int min (board_t* board, const disc_t player, unsigned int depth, move_t* ret_move) {
   if (depth == 0 || board_player (board) == EMPTY_DISC)
     return score_heuristic (board, player);
   depth--;
@@ -250,7 +250,7 @@ static int min (board_t* board, disc_t player, unsigned int depth, move_t* ret_m
 }
 
 
-static int max (board_t* board, disc_t player, unsigned int depth, move_t* ret_move) {
+static int max (board_t* board, const disc_t player, unsigned int depth, move_t* ret_move) {
   if (depth == 0 || board_player (board) == EMPTY_DISC)
     return score_heuristic (board, player);
   depth--;
@@ -312,9 +312,9 @@ move_t minimax_player (board_t* board) {
 }
 
 
-static int max_ab (board_t* board, disc_t player, unsigned int depth, move_t* ret_move, int alpha, int beta, int end_time);
+static int max_ab (board_t* board, const disc_t player, unsigned int depth, move_t* ret_move, int alpha, int beta, int end_time);
 
-static int min_ab (board_t* board, disc_t player, unsigned int depth, move_t* ret_move, int alpha, int beta, int end_time) {
+static int min_ab (board_t* board, const disc_t player, unsigned int depth, move_t* ret_move, int alpha, int beta, int end_time) {
   if (depth == 0 || board_player (board) == EMPTY_DISC || time(NULL) >= end_time -1)
     return score_heuristic (board, player);
   depth--;
@@ -359,7 +359,7 @@ static int min_ab (board_t* board, disc_t player, unsigned int depth, move_t* re
 }
 
 
-static int max_ab (board_t* board, disc_t player, unsigned int depth, move_t* ret_move, int alpha, int beta, int end_time) {
+static int max_ab (board_t* board, const disc_t player, unsigned int depth, move_t* ret_move, int alpha, int beta, int end_time) {
   if (depth == 0 || board_player (board) == EMPTY_DISC || time(NULL) >= end_time -1)
     return score_heuristic (board, player);
   depth--;
