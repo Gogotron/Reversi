@@ -13,6 +13,7 @@
 
 #define DEFAULT_NAME "board.txt"
 #define LOWERCASE 0x20
+#define INITIAL_DEPTH 4
 #define DEFAULT_TIMEOUT 5
 
 
@@ -299,9 +300,10 @@ move_t minimax_player (board_t* board) {
   }
 
   disc_t player = board_player (board);
+  int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = max (board, player, 4, &best_move);
+  int best_move_heu = max (board, player, depth, &best_move);
 
   if (best_move_heu == INT_MIN)
     return random_player (board);
@@ -417,9 +419,10 @@ move_t minimax_ab_player (board_t* board) {
   disc_t player = board_player (board);
   int alpha = INT_MIN;
   int beta = INT_MAX;
+  int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = max_ab (board, player, 9, &best_move, alpha, beta, end_time);
+  int best_move_heu = max_ab (board, player, depth, &best_move, alpha, beta, end_time);
 
   if (best_move_heu == INT_MIN)
     return random_player (board);
