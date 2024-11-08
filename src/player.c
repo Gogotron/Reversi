@@ -277,9 +277,12 @@ move_t minimax_player (board_t* board) {
 }
 
 
-static int optimiser_ab (board_t* board, const disc_t player, unsigned int depth,
-                   move_t* ret_move, int alpha, int beta, int end_time) {
-  if (depth == 0 || board_player (board) == EMPTY_DISC || time(NULL) >= end_time -1)
+static int optimiser_ab (board_t* board, const disc_t player,
+                         unsigned int depth, move_t* ret_move, int alpha,
+                         int beta, int end_time) {
+  if (depth == 0
+      || board_player (board) == EMPTY_DISC
+      || time(NULL) >= end_time -1)
     return score_heuristic (board, player);
   depth--;
 
@@ -295,7 +298,8 @@ static int optimiser_ab (board_t* board, const disc_t player, unsigned int depth
       break;
     board_play (next_board, move);
 
-    int heu = optimiser_ab (next_board, player, depth, NULL, alpha, beta, end_time);
+    int heu = optimiser_ab (next_board, player, depth, NULL,
+                            alpha, beta, end_time);
 
     if (current_player == player
         ? heu > optimal_move_heu
@@ -344,7 +348,8 @@ move_t minimax_ab_player (board_t* board) {
   int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = optimiser_ab (board, player, depth, &best_move, alpha, beta, end_time);
+  int best_move_heu = optimiser_ab (board, player, depth, &best_move,
+                                    alpha, beta, end_time);
 
   if (best_move_heu == INT_MIN)
     return random_player (board);
