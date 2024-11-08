@@ -25,6 +25,6 @@ board_tests.o: board_tests.c $(INC_DIR)/board.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 clean:
-	rm -f *.o reversi board_tests
+	@rm -f *.o reversi board_tests
 
 .PHONY: all test file_parser bitboard clean
