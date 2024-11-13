@@ -38,6 +38,7 @@ static void save_game (board_t* board) {
     if (spaces >= input_len)
       fd = fopen (DEFAULT_NAME, "w");
     else {
+      /* Remove potential trailing newline */
       if (filename[input_len - 1] == '\n')
         filename[input_len - 1] = '\0';
       fd = fopen (filename + spaces, "w");
