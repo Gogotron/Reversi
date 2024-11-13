@@ -13,7 +13,7 @@
 
 
 #define DEFAULT_BOARD_SIZE 8
-#define NUMBER_OF_TACTICS 3
+#define NUMBER_OF_TACTICS 4
 #define DEFAULT_TACTIC 0
 
 
@@ -266,7 +266,7 @@ int main (int argc, char* argv[]) {
 
   size_t board_size = DEFAULT_BOARD_SIZE;
   tactic_t tactics[NUMBER_OF_TACTICS] = {
-    tactic_human, tactic_random, tactic_minimax_ab
+    tactic_human, tactic_random, tactic_minimax_ab, tactic_iterative_deepening
   };
   int black_tactic = DEFAULT_TACTIC;
   int white_tactic = DEFAULT_TACTIC;
@@ -354,7 +354,7 @@ int main (int argc, char* argv[]) {
     err (EXIT_FAILURE, "out of memory");
 
   if (contest_mode) {
-    move_t move = tactic_minimax_ab.func (board);
+    move_t move = tactic_iterative_deepening.func (board);
     printf ("%c%ld\n", (char) ('a' + move.column), move.row + 1);
   } else
     game (tactics[black_tactic], tactics[white_tactic], board);

@@ -388,7 +388,52 @@ move_t minimax_ab_player (board_t* board) {
 }
 
 
+move_t minimax_iterative_deepening (board_t* board) {
+  if (board == NULL)
+    return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
+
+  size_t move_count = board_count_player_moves (board);
+  if (move_count == 0) {
+    board_set_player (board, EMPTY_DISC);
+    size_t size = board_size (board);
+    return (move_t) { size, size };
+  }
+
+  if (move_count == 1) {
+    return board_next_move (board);
+  }
+
+  time_t end_time = time(NULL) + player_timeout;
+  disc_t player = board_player (board);
+  int alpha = INT_MIN;
+  int beta = INT_MAX;
+  int depth = 1;
+
+  move_t best_move;
+  int best_move_heu = INT_MIN;
+
+  move_t new_best_move;
+  int new_best_move_heu;
+  while (time (NULL) < end_time - 1) {
+    best_move = new_best_move;
+    best_move_heu = new_best_move_heu;
+    if (best_move_heu == INT_MAX)
+      break;
+
+    new_best_move_heu = optimiser_ab (board, player, depth, &new_best_move,
+                                      alpha, beta, end_time);
+    depth++;
+  }
+
+  if (best_move_heu == INT_MIN)
+    return random_player (board);
+
+  return best_move;
+}
+
+
 tactic_t tactic_human = { "human", human_player };
 tactic_t tactic_random = { "random", random_player };
 tactic_t tactic_minimax = { "minimax", minimax_player };
 tactic_t tactic_minimax_ab = { "minimax alpha/beta", minimax_ab_player };
+tactic_t tactic_iterative_deepening = { "iterative deepening", minimax_iterative_deepening };

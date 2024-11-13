@@ -21,6 +21,7 @@ extern tactic_t tactic_human;
 extern tactic_t tactic_random;
 extern tactic_t tactic_minimax;
 extern tactic_t tactic_minimax_ab;
+extern tactic_t tactic_iterative_deepening;
 
 
 #endif /* PLAYER_H */
