@@ -218,8 +218,13 @@ static int score_heuristic (board_t* board, disc_t player) {
  * them in the other.*/
 static int optimiser (board_t* board, const disc_t player,
                 unsigned int depth, move_t* ret_move) {
-  if (depth == 0 || board_player (board) == EMPTY_DISC)
+  if (depth == 0 || board_player (board) == EMPTY_DISC) {
+    if (ret_move != NULL)
+      *ret_move = (move_t) { board_size (board), board_size (board) };
+
     return score_heuristic (board, player);
+  }
+
   depth--;
 
   disc_t current_player = board_player (board);
@@ -282,8 +287,13 @@ static int optimiser_ab (board_t* board, const disc_t player,
                          int beta, int end_time) {
   if (depth == 0
       || board_player (board) == EMPTY_DISC
-      || time(NULL) >= end_time -1)
+      || time(NULL) >= end_time -1) {
+    if (ret_move != NULL)
+      *ret_move = (move_t) { board_size (board), board_size (board) };
+
     return score_heuristic (board, player);
+  }
+
   depth--;
 
   disc_t current_player = board_player (board);
