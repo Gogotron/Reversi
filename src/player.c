@@ -241,11 +241,16 @@ static int optimiser (board_t* board, const disc_t player,
 
     int heu = optimiser (next_board, player, depth, NULL);
 
-    if (current_player == player
-        ? heu > optimal_move_heu
-        : heu < optimal_move_heu) {
-      optimal_move = move;
-      optimal_move_heu = heu;
+    if (current_player == player) {
+      if (heu > optimal_move_heu) {
+        optimal_move = move;
+        optimal_move_heu = heu;
+      }
+    } else {
+      if (heu < optimal_move_heu) {
+        optimal_move = move;
+        optimal_move_heu = heu;
+      }
     }
 
     board_free (next_board);
@@ -311,22 +316,31 @@ static int optimiser_ab (board_t* board, const disc_t player,
     int heu = optimiser_ab (next_board, player, depth, NULL,
                             alpha, beta, end_time);
 
-    if (current_player == player
-        ? heu > optimal_move_heu
-        : heu < optimal_move_heu) {
-      optimal_move = move;
-      optimal_move_heu = heu;
-      if (current_player == player) {
-        if (optimal_move_heu > alpha)
-          alpha = optimal_move_heu;
-      } else {
-        if (optimal_move_heu < beta)
-          beta = optimal_move_heu;
-      }
+    if (current_player == player) {
+      if (heu > optimal_move_heu) {
+        optimal_move = move;
+        optimal_move_heu = heu;
 
-      if (alpha >= beta) {
-        board_free (next_board);
-        break;
+        if (optimal_move_heu > alpha) {
+          alpha = optimal_move_heu;
+          if (alpha >= beta) {
+            board_free (next_board);
+            break;
+          }
+        }
+      }
+    } else {
+      if (heu < optimal_move_heu) {
+        optimal_move = move;
+        optimal_move_heu = heu;
+
+        if (optimal_move_heu <  beta) {
+          beta = optimal_move_heu;
+          if (alpha >= beta) {
+            board_free (next_board);
+            break;
+          }
+        }
       }
     }
 
