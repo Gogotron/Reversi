@@ -272,6 +272,10 @@ move_t minimax_player (board_t* board) {
     return (move_t) { size, size };
   }
 
+  if (move_count == 1) {
+    return board_next_move (board);
+  }
+
   disc_t player = board_player (board);
   int depth = INITIAL_DEPTH;
 
@@ -361,6 +365,10 @@ move_t minimax_ab_player (board_t* board) {
     board_set_player (board, EMPTY_DISC);
     size_t size = board_size (board);
     return (move_t) { size, size };
+  }
+
+  if (move_count == 1) {
+    return board_next_move (board);
   }
 
   time_t end_time = time(NULL) + player_timeout;
