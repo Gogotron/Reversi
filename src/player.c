@@ -45,10 +45,8 @@ static void save_game (board_t* board) {
   }
   free (filename);
 
-  if (fd == NULL) {
-    warnx ("couldn't open file");
-    return;
-  }
+  if (fd == NULL)
+    errx (EXIT_FAILURE, "couldn't open file");
 
   if (fputc (board_player (board), fd) == EOF)
     goto write_error;
@@ -65,9 +63,8 @@ static void save_game (board_t* board) {
   return;
 
   write_error:
-  warn ("error writing to file");
   fclose (fd);
-  return;
+  errx (EXIT_FAILURE, "error writing to file");
 }
 
 
