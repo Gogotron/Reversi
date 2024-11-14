@@ -407,13 +407,13 @@ move_t minimax_iterative_deepening (board_t* board) {
   disc_t player = board_player (board);
   int alpha = INT_MIN;
   int beta = INT_MAX;
+
+  move_t new_best_move = board_next_move (board);
+  int new_best_move_heu = INT_MIN;
+  move_t best_move = new_best_move;
+  int best_move_heu = new_best_move_heu;
+
   int depth = 1;
-
-  move_t best_move;
-  int best_move_heu = INT_MIN;
-
-  move_t new_best_move;
-  int new_best_move_heu;
   while (time (NULL) < end_time - 1) {
     best_move = new_best_move;
     best_move_heu = new_best_move_heu;
