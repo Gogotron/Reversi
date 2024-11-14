@@ -282,6 +282,8 @@ move_t minimax_player (board_t* board) {
   move_t best_move;
   int best_move_heu = optimiser (board, player, depth, &best_move);
 
+  /* If best_move was never set, best_move_heu is INT_MIN and losing is
+   * inevitable. */
   if (best_move_heu == INT_MIN)
     return random_player (board);
 
@@ -425,6 +427,8 @@ move_t minimax_iterative_deepening (board_t* board) {
     depth++;
   }
 
+  /* If best_move was never set, best_move_heu is INT_MIN and losing is
+   * inevitable. */
   if (best_move_heu == INT_MIN)
     return random_player (board);
 
