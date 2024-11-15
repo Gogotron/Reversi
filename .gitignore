@@ -1,5 +1,9 @@
 reversi
-tests/board_tests
-src/reversi
-src/board_tests
+board_tests
+report.pdf
+report.aux
+report.log
+report.dvi
+report.fdb_latexmk
+report.fls
 *.o
