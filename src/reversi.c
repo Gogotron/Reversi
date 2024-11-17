@@ -15,6 +15,7 @@
 #define DEFAULT_BOARD_SIZE 8
 #define NUMBER_OF_TACTICS 4
 #define DEFAULT_TACTIC 0
+#define CONTEST_TACTIC 3
 
 
 static bool verbose = false;
@@ -354,7 +355,7 @@ int main (int argc, char* argv[]) {
     err (EXIT_FAILURE, "out of memory");
 
   if (contest_mode) {
-    move_t move = tactic_iterative_deepening.func (board);
+    move_t move = tactics[CONTEST_TACTIC].func (board);
     printf ("%c%ld\n", (char) ('a' + move.column), move.row + 1);
   } else
     game (tactics[black_tactic], tactics[white_tactic], board);
