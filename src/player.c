@@ -215,7 +215,7 @@ static int score_heuristic (board_t* board, disc_t player) {
  * This avoids the risk of making tweaks on one function but forgetting to make
  * them in the other.*/
 static int optimiser (board_t* board, const disc_t player,
-                unsigned int depth, move_t* ret_move) {
+                      unsigned int depth, move_t* ret_move) {
   if (depth == 0 || board_player (board) == EMPTY_DISC) {
     if (ret_move != NULL)
       *ret_move = (move_t) { board_size (board), board_size (board) };
@@ -293,7 +293,7 @@ static int optimiser_ab (board_t* board, const disc_t player,
                          int beta, int end_time) {
   if (depth == 0
       || board_player (board) == EMPTY_DISC
-      || time(NULL) >= end_time -1) {
+      || time(NULL) >= end_time - 1) {
     if (ret_move != NULL)
       *ret_move = (move_t) { board_size (board), board_size (board) };
 
