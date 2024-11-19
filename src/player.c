@@ -214,7 +214,7 @@ static int score_heuristic (board_t* board, disc_t player) {
  * corresponds to the algorithm's player or its opponent.
  * This avoids the risk of making tweaks on one function but forgetting to make
  * them in the other.*/
-static int optimiser (board_t* board, const disc_t player,
+static int optimizer (board_t* board, const disc_t player,
                       unsigned int depth, move_t* ret_move) {
   if (depth == 0 || board_player (board) == EMPTY_DISC) {
     if (ret_move != NULL)
@@ -237,7 +237,7 @@ static int optimiser (board_t* board, const disc_t player,
       break;
     board_play (next_board, move);
 
-    int heu = optimiser (next_board, player, depth, NULL);
+    int heu = optimizer (next_board, player, depth, NULL);
 
     board_free (next_board);
 
@@ -277,7 +277,7 @@ move_t minimax_player (board_t* board) {
   int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = optimiser (board, player, depth, &best_move);
+  int best_move_heu = optimizer (board, player, depth, &best_move);
 
   /* If best_move was never set, best_move_heu is INT_MIN and losing is
    * inevitable. */
@@ -288,7 +288,7 @@ move_t minimax_player (board_t* board) {
 }
 
 
-static int optimiser_ab (board_t* board, const disc_t player,
+static int optimizer_ab (board_t* board, const disc_t player,
                          unsigned int depth, move_t* ret_move, int alpha,
                          int beta, int end_time) {
   if (depth == 0
@@ -314,7 +314,7 @@ static int optimiser_ab (board_t* board, const disc_t player,
       break;
     board_play (next_board, move);
 
-    int heu = optimiser_ab (next_board, player, depth, NULL,
+    int heu = optimizer_ab (next_board, player, depth, NULL,
                             alpha, beta, end_time);
 
     board_free (next_board);
@@ -364,7 +364,7 @@ move_t minimax_ab_player (board_t* board) {
   int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = optimiser_ab (board, player, depth, &best_move,
+  int best_move_heu = optimizer_ab (board, player, depth, &best_move,
                                     alpha, beta, end_time);
 
   if (best_move_heu == INT_MIN)
@@ -406,7 +406,7 @@ move_t minimax_iterative_deepening (board_t* board) {
     if (best_move_heu == INT_MAX)
       break;
 
-    new_best_move_heu = optimiser_ab (board, player, depth, &new_best_move,
+    new_best_move_heu = optimizer_ab (board, player, depth, &new_best_move,
                                       alpha, beta, end_time);
     depth++;
   }
