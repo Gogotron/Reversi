@@ -165,6 +165,16 @@ move_t human_player (board_t* board) {
 }
 
 
+static void ensure_seed_initialization () {
+  static bool seed_initialized = false;
+  if (!seed_initialized) {
+    int seed = (time (NULL) * getpid ());
+    srand (seed);
+    seed_initialized = true;
+  }
+}
+
+
 move_t random_player (board_t* board) {
   if (board == NULL)
     return (move_t) { MAX_BOARD_SIZE, MAX_BOARD_SIZE };
@@ -176,11 +186,7 @@ move_t random_player (board_t* board) {
     return (move_t) { size, size };
   }
 
-  static bool seed_initialized = false;
-  if (!seed_initialized) {
-    srand (time (NULL) * getpid ());
-    seed_initialized = true;
-  }
+  ensure_seed_initialization();
 
   move_t move;
   int r = rand () % move_count;
@@ -241,6 +247,13 @@ static int optimizer (board_t* board, const disc_t player,
 
     board_free (next_board);
 
+    /* Insert non-deterministic behaviour */
+    if (heu == optimal_move_heu) {
+      if (rand() % 2 == 0)
+        optimal_move = move;
+      continue;
+    }
+
     if (maximize)
       optimal_move_heu = heu > optimal_move_heu ? heu : optimal_move_heu;
     else
@@ -272,6 +285,8 @@ move_t minimax_player (board_t* board) {
   if (move_count == 1) {
     return board_next_move (board);
   }
+
+  ensure_seed_initialization();
 
   disc_t player = board_player (board);
   int depth = INITIAL_DEPTH;
@@ -319,6 +334,13 @@ static int optimizer_ab (board_t* board, const disc_t player,
 
     board_free (next_board);
 
+    /* Insert non-deterministic behaviour */
+    if (heu == optimal_move_heu) {
+      if (rand() % 2 == 0)
+        optimal_move = move;
+      continue;
+    }
+
     if (maximize) {
       optimal_move_heu = heu > optimal_move_heu ? heu : optimal_move_heu;
       alpha = optimal_move_heu > alpha ? optimal_move_heu : alpha;
@@ -356,6 +378,8 @@ move_t minimax_ab_player (board_t* board) {
   if (move_count == 1) {
     return board_next_move (board);
   }
+
+  ensure_seed_initialization();
 
   time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);
