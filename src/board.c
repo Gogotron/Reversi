@@ -403,6 +403,9 @@ bool board_is_move_valid (const board_t* board, const move_t move) {
 
 
 bool board_play (board_t* board, const move_t move) {
+  if (board == NULL)
+    return false;
+
   bitboard_t* player;
   bitboard_t* opponent;
   switch (board->player) {
