@@ -534,8 +534,9 @@ size_t board_mobility (board_t* board) {
  * horizontal, and both diagonals. For a disc to be stable in a certain
  * direction, it must either be adjacent to a stable disc or an edge along that
  * direction. It might be faster to precompute the edge masks. */
-bitboard_t bitboard_stable (const size_t size, const bitboard_t bitboard,
-                            const bitboard_t cache) {
+static bitboard_t bitboard_stable (const size_t size,
+                                   const bitboard_t bitboard,
+                                   const bitboard_t cache) {
   bitboard_t north_edge = full[size] & ~shift_south(size, full[size]);
   bitboard_t south_edge = full[size] & ~shift_north(size, full[size]);
   bitboard_t east_edge = full[size] & ~shift_west(size, full[size]);
@@ -563,8 +564,10 @@ size_t board_stable (board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
     return 0;
 
-  board->stable_black = bitboard_stable (board->size, board->black, board->stable_black);
-  board->stable_white = bitboard_stable (board->size, board->white, board->stable_white);
+  board->stable_black = bitboard_stable (board->size, board->black,
+                                         board->stable_black);
+  board->stable_white = bitboard_stable (board->size, board->white,
+                                         board->stable_white);
 
   size_t stable_black_count = bitboard_popcount (board->stable_black);
   size_t stable_white_count = bitboard_popcount (board->stable_white);
