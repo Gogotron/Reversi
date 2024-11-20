@@ -564,3 +564,19 @@ bitboard_t bitboard_stable (const size_t size, const bitboard_t bitboard) {
 
   return stable;
 }
+
+
+size_t board_stable (board_t* board) {
+  if (board == NULL || board->player == EMPTY_DISC)
+    return 0;
+
+  board->black_stable = bitboard_stable (board->size, board->black, board->black_stable);
+  board->white_stable = bitboard_stable (board->size, board->white, board->white_stable);
+
+  size_t black_stable_count = bitboard_popcount (board->black_stable);
+  size_t white_stable_count = bitboard_popcount (board->white_stable);
+
+  return board->player == BLACK_DISC
+         ? black_stable_count - white_stable_count
+         : white_stable_count - black_stable_count;
+}
