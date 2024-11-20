@@ -13,6 +13,17 @@
 typedef unsigned __int128 bitboard_t;
 
 
+/* Internal board_t structure (hidden from the outside) */
+struct board_t {
+  size_t size;
+  disc_t player;
+  bitboard_t black;
+  bitboard_t white;
+  bitboard_t moves;
+  bitboard_t next_move;
+};
+
+
 static bitboard_t set_bitboard (const size_t size,
                                 const size_t row, const size_t column) {
   int index = column + row * (size + 1);
@@ -121,17 +132,6 @@ static bitboard_t compute_moves (const size_t size, const bitboard_t player,
   }
   return moves;
 }
-
-
-/* Internal board_t structure (hidden from the outside) */
-struct board_t {
-  size_t size;
-  disc_t player;
-  bitboard_t black;
-  bitboard_t white;
-  bitboard_t moves;
-  bitboard_t next_move;
-};
 
 
 board_t* board_alloc (const size_t size, const disc_t player) {
