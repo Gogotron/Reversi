@@ -6,7 +6,8 @@ LDFLAGS =
 
 all: test
 
-test: file_parser bitboard
+test: board_tests
+	@python run_tests.py
 
 file_parser:
 	@./parser_tests.sh | \
