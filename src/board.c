@@ -501,9 +501,9 @@ move_t board_next_move (board_t* board) {
 }
 
 
-size_t board_mobility(board_t* board) {
+size_t board_mobility (board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
-    return false;
+    return 0;
 
   bitboard_t empty = ~(board->black | board->white) & full[board->size];
 
