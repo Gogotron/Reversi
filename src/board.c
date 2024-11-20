@@ -499,3 +499,34 @@ move_t board_next_move (board_t* board) {
   move.column = exp % (board->size + 1);
   return move;
 }
+
+
+size_t board_mobility(board_t* board) {
+  if (board == NULL)
+    return false;
+
+  bitboard_t* player;
+  bitboard_t* opponent;
+  switch (board->player) {
+    case BLACK_DISC:
+      player = &(board->black);
+      opponent = &(board->white);
+      break;
+
+    case WHITE_DISC:
+      player = &(board->white);
+      opponent = &(board->black);
+      break;
+
+    default:
+      return false;
+  }
+
+  bitboard_t empty = ~(player | opponent) & full[size];
+
+  bitboard_t diffusion;
+  for (size_t dir = 0; dir < DIRECTIONS; dir++)
+    diffusion |= shifts[dir] (opponent);
+
+  return bitboard_popcount(diffusion && empty);
+}
