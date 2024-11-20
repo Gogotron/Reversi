@@ -502,31 +502,18 @@ move_t board_next_move (board_t* board) {
 
 
 size_t board_mobility(board_t* board) {
-  if (board == NULL)
+  if (board == NULL || board->player == EMPTY_DISC)
     return false;
 
-  bitboard_t* player;
-  bitboard_t* opponent;
-  switch (board->player) {
-    case BLACK_DISC:
-      player = &(board->black);
-      opponent = &(board->white);
-      break;
+  bitboard_t empty = ~(board->black | board->white) & full[board->size];
 
-    case WHITE_DISC:
-      player = &(board->white);
-      opponent = &(board->black);
-      break;
-
-    default:
-      return false;
-  }
-
-  bitboard_t empty = ~(*player | *opponent) & full[board->size];
+  bitboard_t opponent = board->player == BLACK_DISC
+                      ? board->white
+                      : board->black;
 
   bitboard_t diffusion = 0;
   for (size_t dir = 0; dir < DIRECTIONS; dir++)
-    diffusion |= shifts[dir] (board->size, *opponent);
+    diffusion |= shifts[dir] (board->size, opponent);
 
   return bitboard_popcount(diffusion && empty);
 }
