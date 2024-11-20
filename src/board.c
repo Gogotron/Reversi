@@ -536,3 +536,31 @@ static const bitboard_t corners[MAX_BOARD_SIZE + 1] = {
   0, ((bitboard_t) 0x40 << 64) | 0x8000000000000081,
   0, ((bitboard_t) 0x100800000000 << 64) | 0x0000000000000201,
 };
+
+
+/* For a disc to be stable, it must be stable in its 4 directions: vertical,
+ * horizontal, and both diagonals. For a disc to be stable in a certain
+ * direction, it must either be adjacent to a stable disc or an edge along that
+ * direction. It might be faster to precompute the edge masks. */
+bitboard_t bitboard_stable (const size_t size, const bitboard_t bitboard) {
+  bitboard_t north_edge = full[size] & ~shift_south(size, full[size]);
+  bitboard_t south_edge = full[size] & ~shift_north(size, full[size]);
+  bitboard_t east_edge = full[size] & ~shift_west(size, full[size]);
+  bitboard_t west_edge = full[size] & ~shift_east(size, full[size]);
+  bitboard_t edges = north_edge | south_edge | east_edge | west_edge;
+
+  bitboard_t stable = 0;
+  bitboard_t prev_stable;
+  do {
+    prev_stable = stable;
+    stable |= (shift_north (size, stable) | south_edge
+               | shift_south (size, stable) | north_edge)
+              & (shift_east (size, stable) | west_edge
+                 | shift_east (size, stable) | east_edge)
+              & (shift_nw (size, stable) | shift_se (size, stable) | edges)
+              & (shift_ne (size, stable) | shift_sw (size, stable) | edges)
+              & bitboard;
+  } while (stable != prev_stable);
+
+  return stable;
+}
