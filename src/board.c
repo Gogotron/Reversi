@@ -91,7 +91,7 @@ static size_t swar64 (const uint64_t bits) {
 }
 
 
-/* It is possible to implement SWAR for `__int128`, but the resulting code is
+/* It is possible to implement this for `__int128`, but the resulting code is
  * inelegant and harder to read, due to the impossibility of declaring 128 bit
  * integer constants. The resulting assembly code is also slightly longer. */
 static size_t bitboard_popcount(const bitboard_t bitboard) {
