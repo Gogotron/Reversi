@@ -522,11 +522,11 @@ size_t board_mobility(board_t* board) {
       return false;
   }
 
-  bitboard_t empty = ~(player | opponent) & full[size];
+  bitboard_t empty = ~(*player | *opponent) & full[board->size];
 
-  bitboard_t diffusion;
+  bitboard_t diffusion = 0;
   for (size_t dir = 0; dir < DIRECTIONS; dir++)
-    diffusion |= shifts[dir] (opponent);
+    diffusion |= shifts[dir] (board->size, *opponent);
 
   return bitboard_popcount(diffusion && empty);
 }
@@ -548,4 +548,4 @@ static const bitboard_t corners[MAX_BOARD_SIZE + 1] = {
   0, 0x10800000021,
   0, ((bitboard_t) 0x40 << 64) | 0x8000000000000081,
   0, ((bitboard_t) 0x100800000000 << 64) | 0x0000000000000201,
-}
+};
