@@ -530,25 +530,6 @@ size_t board_mobility (board_t* board) {
 }
 
 
-/* These numbers are those corresponding to a mask of the bits on the corners
- * on the nxn board, for different board sizes. For example, the fith one,
- * n=4, is 10010 00000 00000 10010 (LSB first). It was deemed that even though
- * there exists a formula for these masks,
- * ((1<<(n-1) | 1) << (n**2-1)) | 1<<(n-1) | 1
- * it is more practical to hardcode them. Like for the `full` masks, C doesn't
- * allow declaring 128 bit integer literals, so we split them into their base
- * 2^64 representation. Again, we only store the mask for valid board sizes,
- * for the others we just have a 0. */
-static const bitboard_t corners[MAX_BOARD_SIZE + 1] = {
-  0,
-  0, 0x1b,
-  0, 0x48009,
-  0, 0x10800000021,
-  0, ((bitboard_t) 0x40 << 64) | 0x8000000000000081,
-  0, ((bitboard_t) 0x100800000000 << 64) | 0x0000000000000201,
-};
-
-
 /* For a disc to be stable, it must be stable in its 4 directions: vertical,
  * horizontal, and both diagonals. For a disc to be stable in a certain
  * direction, it must either be adjacent to a stable disc or an edge along that
