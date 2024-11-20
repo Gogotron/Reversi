@@ -21,6 +21,8 @@ struct board_t {
   bitboard_t white;
   bitboard_t moves;
   bitboard_t next_move;
+  bitboard_t stable_black;
+  bitboard_t stable_white;
 };
 
 
@@ -148,6 +150,8 @@ board_t* board_alloc (const size_t size, const disc_t player) {
   board->white = 0;
   board->moves = 0;
   board->next_move = 0;
+  board->stable_black = 0;
+  board->stable_white = 0;
   
   return board;
 }
@@ -170,6 +174,9 @@ board_t* board_init (const size_t size) {
   board->moves = compute_moves (board->size, board->black, board->white);
   board->next_move = board->moves;
 
+  board->stable_black = 0;
+  board->stable_white = 0;
+
   if ((board->black | board->white) == full[board->size])
     board->player = EMPTY_DISC;
 
@@ -189,6 +196,8 @@ board_t* board_copy (const board_t* board) {
   new_board->white = board->white;
   new_board->moves = board->moves;
   new_board->next_move = board->next_move;
+  new_board->stable_black = board->stable_black;
+  new_board->stable_white = board->stable_white;
 
   return new_board;
 }
@@ -261,6 +270,8 @@ void board_set (board_t* board, const disc_t disc,
       return;
   }
   board->moves = NOT_UPDATED;
+  board->stable_black = 0;
+  board->stable_white = 0;
 }
 
 
@@ -542,14 +553,15 @@ static const bitboard_t corners[MAX_BOARD_SIZE + 1] = {
  * horizontal, and both diagonals. For a disc to be stable in a certain
  * direction, it must either be adjacent to a stable disc or an edge along that
  * direction. It might be faster to precompute the edge masks. */
-bitboard_t bitboard_stable (const size_t size, const bitboard_t bitboard) {
+bitboard_t bitboard_stable (const size_t size, const bitboard_t bitboard,
+                            const bitboard_t cache) {
   bitboard_t north_edge = full[size] & ~shift_south(size, full[size]);
   bitboard_t south_edge = full[size] & ~shift_north(size, full[size]);
   bitboard_t east_edge = full[size] & ~shift_west(size, full[size]);
   bitboard_t west_edge = full[size] & ~shift_east(size, full[size]);
   bitboard_t edges = north_edge | south_edge | east_edge | west_edge;
 
-  bitboard_t stable = 0;
+  bitboard_t stable = cache;
   bitboard_t prev_stable;
   do {
     prev_stable = stable;
@@ -570,13 +582,13 @@ size_t board_stable (board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
     return 0;
 
-  board->black_stable = bitboard_stable (board->size, board->black, board->black_stable);
-  board->white_stable = bitboard_stable (board->size, board->white, board->white_stable);
+  board->stable_black = bitboard_stable (board->size, board->black, board->stable_black);
+  board->stable_white = bitboard_stable (board->size, board->white, board->stable_white);
 
-  size_t black_stable_count = bitboard_popcount (board->black_stable);
-  size_t white_stable_count = bitboard_popcount (board->white_stable);
+  size_t stable_black_count = bitboard_popcount (board->stable_black);
+  size_t stable_white_count = bitboard_popcount (board->stable_white);
 
   return board->player == BLACK_DISC
-         ? black_stable_count - white_stable_count
-         : white_stable_count - black_stable_count;
+         ? stable_black_count - stable_white_count
+         : stable_white_count - stable_black_count;
 }
