@@ -7,3 +7,4 @@ report.dvi
 report.fdb_latexmk
 report.fls
 *.o
+__pycache__/
