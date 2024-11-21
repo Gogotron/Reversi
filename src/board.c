@@ -571,7 +571,7 @@ static bitboard_t bitboard_stable (const size_t size,
 }
 
 
-size_t board_stable (board_t* board) {
+int board_stable (board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
     return 0;
 
