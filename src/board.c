@@ -512,21 +512,32 @@ move_t board_next_move (board_t* board) {
 }
 
 
-size_t board_mobility (board_t* board) {
+bitboard_t bitboard_diffusion (const size_t size, const bitboard_t bitboard) {
+  bitboard_t diffusion = 0;
+  for (size_t dir = 0; dir < DIRECTIONS; dir++)
+    diffusion |= shifts[dir] (size, bitboard);
+
+  return diffusion;
+}
+
+
+int board_frontiers (const board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
     return 0;
 
   bitboard_t empty = ~(board->black | board->white) & full[board->size];
 
-  bitboard_t opponent = board->player == BLACK_DISC
-                      ? board->white
-                      : board->black;
+  bitboard_t empty_neighbours = bitboard_diffusion (board->size, empty);
 
-  bitboard_t diffusion = 0;
-  for (size_t dir = 0; dir < DIRECTIONS; dir++)
-    diffusion |= shifts[dir] (board->size, opponent);
+  bitboard_t black_frontiers = empty_neighbours & board->black;
+  bitboard_t white_frontiers = empty_neighbours & board->white;
 
-  return bitboard_popcount(diffusion && empty);
+  size_t black_frontiers_count = bitboard_popcount (black_frontiers);
+  size_t white_frontiers_count = bitboard_popcount (white_frontiers);
+
+  return board->player == BLACK_DISC
+         ? black_frontiers_count - white_frontiers_count
+         : white_frontiers_count - black_frontiers_count;
 }
 
 
