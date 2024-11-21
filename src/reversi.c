@@ -22,7 +22,7 @@
  * to tactics. */
 typedef struct {
   char* name;
-  move_t (*func) (board_t *);
+  move_t (*func) (board_t*);
 } tactic_t;
 
 tactic_t tactic_human = { "human", human_player };
