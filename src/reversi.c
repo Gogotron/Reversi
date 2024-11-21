@@ -19,7 +19,9 @@
 
 
 /* A tactic is more than just a way to choose a move: we also associate names
- * to tactics. */
+ * to tactics. Using structs to reflect this relationship prevents long
+ * if-ifelse-elses on functions pointers. No, we cannot use switch staments on
+ * pointers. */
 typedef struct {
   char* name;
   move_t (*func) (board_t*);
