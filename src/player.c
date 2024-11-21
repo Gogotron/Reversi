@@ -195,6 +195,7 @@ move_t random_player (board_t* board) {
   return move;
 }
 
+
 static int score_heuristic (board_t* board, disc_t player) {
   score_t score = board_score (board);
 
