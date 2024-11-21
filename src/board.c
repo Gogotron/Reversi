@@ -512,6 +512,9 @@ move_t board_next_move (board_t* board) {
 }
 
 
+/* Performs a diffusion of a given board along all directions. This is useful
+ * for calculating neighbours. It might also possible to successively diffuse in
+ * only 4 cardinal directions on the same board, to achieve the same result. */
 bitboard_t bitboard_diffusion (const size_t size, const bitboard_t bitboard) {
   bitboard_t diffusion = 0;
   for (size_t dir = 0; dir < DIRECTIONS; dir++)
@@ -521,6 +524,9 @@ bitboard_t bitboard_diffusion (const size_t size, const bitboard_t bitboard) {
 }
 
 
+/* A frontier is defined as a disc neighbouring an empty space. We evaluate and
+ * return the advantage (or disadvantage) the current player has over the
+ * opponent according to this metric. */
 int board_frontiers (const board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
     return 0;
@@ -544,7 +550,9 @@ int board_frontiers (const board_t* board) {
 /* For a disc to be stable, it must be stable in its 4 directions: vertical,
  * horizontal, and both diagonals. For a disc to be stable in a certain
  * direction, it must either be adjacent to a stable disc or an edge along that
- * direction. It might be faster to precompute the edge masks. */
+ * direction. It might be faster to precompute the edge masks.
+ * If we already know some stable bits we may use them to help calculate the
+ * rest in fewer loop iterations. */
 static bitboard_t bitboard_stable (const size_t size,
                                    const bitboard_t bitboard,
                                    const bitboard_t cache) {
@@ -571,6 +579,11 @@ static bitboard_t bitboard_stable (const size_t size,
 }
 
 
+/* Because a stable disc will be stable for all subsequent board positions, we
+ * can cache the bitboards used in this function to speed up their calculation
+ * in the future. This limits how much bitboard_stable needs to loop.
+ * We evaluate and return the advantage the current player has over the
+ * opponent according to this metric. */
 int board_stable (board_t* board) {
   if (board == NULL || board->player == EMPTY_DISC)
     return 0;
