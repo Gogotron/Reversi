@@ -11,17 +11,19 @@ extern int player_timeout;
  * depending on the given board. */
 
 
-typedef struct {
-  char* name;
-  move_t (*func) (board_t *);
-} tactic_t;
+move_t human_player (board_t* board);
 
 
-extern tactic_t tactic_human;
-extern tactic_t tactic_random;
-extern tactic_t tactic_minimax;
-extern tactic_t tactic_minimax_ab;
-extern tactic_t tactic_iterative_deepening;
+move_t random_player (board_t* board);
+
+
+move_t minimax_player (board_t* board);
+
+
+move_t minimax_ab_player (board_t* board);
+
+
+move_t minimax_iterative_deepening (board_t* board);
 
 
 #endif /* PLAYER_H */
