@@ -4,6 +4,7 @@ import pathlib
 
 executable = './reversi'
 utils_dir = pathlib.Path('.')
+PRINT_ALL = False
 
 default_board_contents = (
         'X\n'
@@ -205,7 +206,7 @@ for thread in threads:
     thread.start()
 for thread, test in zip(threads, tests):
     thread.join()
-    if not test.passed:
+    if not test.passed or PRINT_ALL:
         test.print()
         print()
 
