@@ -341,7 +341,7 @@ int main (int argc, char* argv[]) {
           "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
           "Play a reversi game with human or program players.\n"
           "  -s, --size SIZE        board size (min=1, max=5 (default=4))\n"
-          "  -t, --timeout SECONDS  set AI timeout (default: 5\n"
+          "  -t, --timeout SECONDS  set AI timeout (default: 5)\n"
           "  -b[N], --black-ai[=N]  set tactic of black player (default: 0)\n"
           "  -w[N], --white-ai[=N]  set tactic of white player (default: 0)\n"
           "  -c, --contest          enable 'contest' mode\n"
