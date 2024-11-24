@@ -282,18 +282,17 @@ move_t minimax_player (board_t* board) {
     return (move_t) { size, size };
   }
 
-  if (move_count == 1) {
+  if (move_count == 1)
     return board_next_move (board);
-  }
 
   ensure_seed_initialization();
 
   time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);
-  int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = optimizer (board, player, depth, &best_move, end_time, score_heuristic);
+  int best_move_heu = optimizer (board, player, INITIAL_DEPTH, &best_move,
+                                 end_time, score_heuristic);
 
   /* If best_move was never set, best_move_heu is INT_MIN and losing is
    * inevitable. */
@@ -373,21 +372,17 @@ move_t minimax_ab_player (board_t* board) {
     return (move_t) { size, size };
   }
 
-  if (move_count == 1) {
+  if (move_count == 1)
     return board_next_move (board);
-  }
 
   ensure_seed_initialization();
 
   time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);
-  int alpha = INT_MIN;
-  int beta = INT_MAX;
-  int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = optimizer_ab (board, player, depth, &best_move,
-                                    alpha, beta, end_time, score_heuristic);
+  int best_move_heu = optimizer_ab (board, player, INITIAL_DEPTH, &best_move,
+                                    INT_MIN, INT_MAX, end_time, score_heuristic);
 
   if (best_move_heu == INT_MIN)
     return random_player (board);
@@ -407,14 +402,11 @@ move_t minimax_iterative_deepening (board_t* board) {
     return (move_t) { size, size };
   }
 
-  if (move_count == 1) {
+  if (move_count == 1)
     return board_next_move (board);
-  }
 
   time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);
-  int alpha = INT_MIN;
-  int beta = INT_MAX;
 
   move_t new_best_move = board_next_move (board);
   int new_best_move_heu = INT_MIN;
@@ -429,7 +421,7 @@ move_t minimax_iterative_deepening (board_t* board) {
       break;
 
     new_best_move_heu = optimizer_ab (board, player, depth, &new_best_move,
-                                      alpha, beta, end_time, score_heuristic);
+                                      INT_MIN, INT_MAX, end_time, score_heuristic);
     depth++;
   }
 
