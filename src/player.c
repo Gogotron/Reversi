@@ -309,6 +309,8 @@ static int optimizer_ab (board_t* board, const disc_t player,
 }
 
 
+/* These functions allow us to use the minimax algorithm and its alpha/beta and
+ * iterative deepening variatons on any heuristic without a hastle. */
 static move_t general_minimax (board_t* board, unsigned int depth,
                                int (*heuristic) (board_t*, disc_t)) {
   if (board == NULL)
@@ -369,6 +371,9 @@ static move_t general_alpha_beta (board_t* board, unsigned int depth,
 }
 
 
+/* Iterative deepening is method of using the minimax algorithm without fixing
+ * the maximum depth in advance. It applies the minimax algorithm with
+ * progressively greater depths until its time runs out. */
 static move_t general_iterative_deepening (board_t* board,
                                            int (*heuristic) (board_t*, disc_t)
                                            ) {
@@ -432,16 +437,14 @@ static int score_heuristic (board_t* board, disc_t player) {
   return score.black - score.white;
 }
 
-
+/* With a the heuristic we just defined, we create 3 tactic functions. */
 move_t minimax_player (board_t* board) {
   return general_minimax (board, INITIAL_DEPTH, score_heuristic);
 }
 
-
 move_t alpha_beta_player (board_t* board) {
   return general_alpha_beta (board, INITIAL_DEPTH, score_heuristic);
 }
-
 
 move_t iterative_deepening_player (board_t* board) {
   return general_iterative_deepening (board, score_heuristic);
