@@ -222,10 +222,12 @@ static int score_heuristic (board_t* board, disc_t player) {
  * This avoids the risk of making tweaks on one function but forgetting to make
  * them in the other.*/
 static int optimizer (board_t* board, const disc_t player,
-                      unsigned int depth, move_t* ret_move) {
-  if (depth == 0 || board_player (board) == EMPTY_DISC) {
+                      unsigned int depth, move_t* ret_move, int end_time) {
+  if (depth == 0
+      || board_player (board) == EMPTY_DISC
+      || time(NULL) >= end_time - 1) {
     if (ret_move != NULL)
-      *ret_move = (move_t) { board_size (board), board_size (board) };
+      *ret_move = random_player (board);
 
     return score_heuristic (board, player);
   }
@@ -244,7 +246,7 @@ static int optimizer (board_t* board, const disc_t player,
       break;
     board_play (next_board, move);
 
-    int heu = optimizer (next_board, player, depth, NULL);
+    int heu = optimizer (next_board, player, depth, NULL, end_time);
 
     board_free (next_board);
 
@@ -285,11 +287,12 @@ move_t minimax_player (board_t* board) {
 
   ensure_seed_initialization();
 
+  time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);
   int depth = INITIAL_DEPTH;
 
   move_t best_move;
-  int best_move_heu = optimizer (board, player, depth, &best_move);
+  int best_move_heu = optimizer (board, player, depth, &best_move, end_time);
 
   /* If best_move was never set, best_move_heu is INT_MIN and losing is
    * inevitable. */
