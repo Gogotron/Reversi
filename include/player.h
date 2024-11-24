@@ -32,13 +32,13 @@ move_t minimax_player (board_t* board);
 
 /* Returns the optimal move for a given board according to the minimax
  * algorithm, with alpha/beta optimization. */
-move_t minimax_ab_player (board_t* board);
+move_t alpha_beta_player (board_t* board);
 
 
 /* Returns the optimal move for a given board according to an iterative
  * deepening approach of the minimax algorithm.
  * Uses alpha/beta optimization. */
-move_t minimax_iterative_deepening (board_t* board);
+move_t iterative_deepening_player (board_t* board);
 
 
 #endif /* PLAYER_H */

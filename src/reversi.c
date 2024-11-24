@@ -30,8 +30,8 @@ typedef struct {
 tactic_t tactic_human = { "human", human_player };
 tactic_t tactic_random = { "random", random_player };
 tactic_t tactic_minimax = { "minimax", minimax_player };
-tactic_t tactic_minimax_ab = { "minimax alpha/beta", minimax_ab_player };
-tactic_t tactic_iterative_deepening = { "iterative deepening", minimax_iterative_deepening };
+tactic_t tactic_minimax_ab = { "minimax alpha/beta", alpha_beta_player };
+tactic_t tactic_iterative_deepening = { "iterative deepening", iterative_deepening_player };
 
 
 static bool verbose = false;
