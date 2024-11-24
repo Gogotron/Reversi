@@ -100,16 +100,15 @@ bool board_play (board_t* board, const move_t move);
 move_t board_next_move (board_t* board);
 
 
-/* Calculates the advantage of the current player according to the
- * "frontiers" metric (discs neighbouring empty spaces). That is, how
- * many more frontier discs does the current player have than the
- * opponent. */
-int board_frontiers (const board_t* board);
+/* Calculates the advantage of the given player according to the "frontiers"
+ * metric (discs neighbouring empty spaces). That is, how many more frontier
+ * discs does the given player have than their opponent. */
+int board_frontiers (const board_t* board, const disc_t player);
 
 
-/* Calculates the advantage of the current player according to the
- * "stable" metric (discs that cannot be flipped). That is, how many
- * more stable discs does the current player have than the opponent. */
-int board_stable (board_t* board);
+/* Calculates the advantage of the given player according to the "stable"
+ * metric (discs that cannot be flipped). That is, how many more stable discs
+ * does the given player have than their opponent. */
+int board_stable (board_t* board, const disc_t player);
 
 #endif /* BOARD_H */

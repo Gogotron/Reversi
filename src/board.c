@@ -520,10 +520,10 @@ bitboard_t bitboard_diffusion (const size_t size, const bitboard_t bitboard) {
 
 
 /* A frontier is defined as a disc neighbouring an empty space. We evaluate and
- * return the advantage (or disadvantage) the current player has over the
+ * return the advantage (or disadvantage) the given player has over their
  * opponent according to this metric. */
-int board_frontiers (const board_t* board) {
-  if (board == NULL || board->player == EMPTY_DISC)
+int board_frontiers (const board_t* board, const disc_t player) {
+  if (board == NULL || player == EMPTY_DISC)
     return 0;
 
   bitboard_t empty = ~(board->black | board->white) & full[board->size];
@@ -536,7 +536,7 @@ int board_frontiers (const board_t* board) {
   size_t black_frontiers_count = bitboard_popcount (black_frontiers);
   size_t white_frontiers_count = bitboard_popcount (white_frontiers);
 
-  return board->player == BLACK_DISC
+  return player == BLACK_DISC
          ? black_frontiers_count - white_frontiers_count
          : white_frontiers_count - black_frontiers_count;
 }
@@ -577,10 +577,10 @@ static bitboard_t bitboard_stable (const size_t size,
 /* Because a stable disc will be stable for all subsequent board positions, we
  * can cache the bitboards used in this function to speed up their calculation
  * in the future. This limits how much bitboard_stable needs to loop.
- * We evaluate and return the advantage the current player has over the
+ * We evaluate and return the advantage the given player has over their
  * opponent according to this metric. */
-int board_stable (board_t* board) {
-  if (board == NULL || board->player == EMPTY_DISC)
+int board_stable (board_t* board, const disc_t player) {
+  if (board == NULL || player == EMPTY_DISC)
     return 0;
 
   board->stable_black = bitboard_stable (board->size, board->black,
@@ -591,7 +591,7 @@ int board_stable (board_t* board) {
   size_t stable_black_count = bitboard_popcount (board->stable_black);
   size_t stable_white_count = bitboard_popcount (board->stable_white);
 
-  return board->player == BLACK_DISC
+  return player == BLACK_DISC
          ? stable_black_count - stable_white_count
          : stable_white_count - stable_black_count;
 }
