@@ -41,4 +41,8 @@ move_t alpha_beta_player (board_t* board);
 move_t iterative_deepening_player (board_t* board);
 
 
+/* Like iterative_deepening_player, but with a stable-disc based heuristic. */
+move_t stability_deepening_player (board_t* board);
+
+
 #endif /* PLAYER_H */
