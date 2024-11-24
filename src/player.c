@@ -97,7 +97,7 @@ move_t human_player (board_t* board) {
     }
 
     int scan_len = 0;
-    sscanf (line, " q %n", &scan_len);
+    sscanf (line, " %*[qQ] %n", &scan_len);
     if (scan_len == input_len) {
       free (line);
       goto quit;

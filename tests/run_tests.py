@@ -161,18 +161,41 @@ program_user_interface_tests = [
 eof_tests = [
     Test(executable, args=[], stdin='q'),
     Test(executable, args=[], stdin='q\n'),
-    Test(executable, args=[], stdin='q\n\n'),
     Test(executable, args=[], stdin='q\nn'),
-    Test(executable, args=[], stdin='q\nn\n'),
     Test(executable, args=[], stdin='q\nyn'),
-    Test(executable, args=[], stdin='q\nyn\n'),
     Test(executable, args=[], stdin='q\nx'),
-    Test(executable, args=[], stdin='q\nx\n'),
     Test(executable, args=[], stdin='q\ny', expected_result=FILE_WRITTEN('board.txt')),
     Test(executable, args=[], stdin='q\ny\n', expected_result=FILE_WRITTEN('board.txt')),
-    Test(executable, args=[], stdin='q\ny\n\n', expected_result=FILE_WRITTEN('board.txt')),
     Test(executable, args=[], stdin='q\ny\nname', expected_result=FILE_WRITTEN('name')),
+]
+
+case_tests = [
+    Test(executable, args=[], stdin='q\n\n'),
+    Test(executable, args=[], stdin='Q\n\n'),
+    Test(executable, args=[], stdin='q\nn\n'),
+    Test(executable, args=[], stdin='Q\nn\n'),
+    Test(executable, args=[], stdin='q\nN\n'),
+    Test(executable, args=[], stdin='Q\nN\n'),
+    Test(executable, args=[], stdin='q\nyn\n'),
+    Test(executable, args=[], stdin='Q\nyn\n'),
+    Test(executable, args=[], stdin='q\nYn\n'),
+    Test(executable, args=[], stdin='Q\nYn\n'),
+    Test(executable, args=[], stdin='q\nyN\n'),
+    Test(executable, args=[], stdin='Q\nyN\n'),
+    Test(executable, args=[], stdin='q\nYN\n'),
+    Test(executable, args=[], stdin='Q\nYN\n'),
+    Test(executable, args=[], stdin='q\nx\n'),
+    Test(executable, args=[], stdin='Q\nx\n'),
+    Test(executable, args=[], stdin='q\nX\n'),
+    Test(executable, args=[], stdin='Q\nX\n'),
+    Test(executable, args=[], stdin='q\ny\n\n', expected_result=FILE_WRITTEN('board.txt')),
+    Test(executable, args=[], stdin='Q\ny\n\n', expected_result=FILE_WRITTEN('board.txt')),
+    Test(executable, args=[], stdin='q\nY\n\n', expected_result=FILE_WRITTEN('board.txt')),
+    Test(executable, args=[], stdin='Q\nY\n\n', expected_result=FILE_WRITTEN('board.txt')),
     Test(executable, args=[], stdin='q\ny\nname\n', expected_result=FILE_WRITTEN('name')),
+    Test(executable, args=[], stdin='Q\ny\nname\n', expected_result=FILE_WRITTEN('name')),
+    Test(executable, args=[], stdin='q\nY\nname\n', expected_result=FILE_WRITTEN('name')),
+    Test(executable, args=[], stdin='Q\nY\nname\n', expected_result=FILE_WRITTEN('name')),
 ]
 
 valgrind_tests = [
@@ -197,6 +220,7 @@ tests = sum([
     program_user_interface_tests,
     eof_tests,
     valgrind_tests,
+    case_tests,
     ], start=[])
 
 
