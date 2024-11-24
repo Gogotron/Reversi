@@ -307,7 +307,7 @@ static int optimizer_ab (board_t* board, const disc_t player,
       || board_player (board) == EMPTY_DISC
       || time(NULL) >= end_time - 1) {
     if (ret_move != NULL)
-      *ret_move = (move_t) { board_size (board), board_size (board) };
+      *ret_move = random_player (board);
 
     return score_heuristic (board, player);
   }
