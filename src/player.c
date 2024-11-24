@@ -422,19 +422,18 @@ static move_t general_iterative_deepening (board_t* board,
 static int score_heuristic (board_t* board, disc_t player) {
   score_t score = board_score (board);
 
-  if (board_player (board) == EMPTY_DISC) {
-    if (score.white == score.black)
-      return 0;
+  int rel_score = player == BLACK_DISC
+                ? score.black - score.white
+                : score.white - score.black;
 
-    if ((player == BLACK_DISC && score.black > score.white)
-        || (player == WHITE_DISC && score.white > score.black))
-        return INT_MAX;
-    return INT_MIN;
+  /* If the game is over, the score is of maximum importance. */
+  if (board_player (board) == EMPTY_DISC) {
+    if (rel_score == 0)
+      return 0;
+    return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  if (player == WHITE_DISC)
-    return score.white - score.black;
-  return score.black - score.white;
+  return rel_score;
 }
 
 /* With a the heuristic we just defined, we create 3 tactic functions. */
