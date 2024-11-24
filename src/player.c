@@ -248,12 +248,8 @@ static int optimizer (board_t* board, const disc_t player,
 
     board_free (next_board);
 
-    /* Insert non-deterministic behaviour */
-    if (heu == optimal_move_heu) {
-      if (rand() % 2 == 0)
-        optimal_move = move;
+    if (heu == optimal_move_heu)
       continue;
-    }
 
     if (maximize)
       optimal_move_heu = heu > optimal_move_heu ? heu : optimal_move_heu;
@@ -335,12 +331,8 @@ static int optimizer_ab (board_t* board, const disc_t player,
 
     board_free (next_board);
 
-    /* Insert non-deterministic behaviour */
-    if (heu == optimal_move_heu) {
-      if (rand() % 2 == 0)
-        optimal_move = move;
+    if (heu == optimal_move_heu)
       continue;
-    }
 
     if (maximize) {
       optimal_move_heu = heu > optimal_move_heu ? heu : optimal_move_heu;
