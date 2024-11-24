@@ -7,6 +7,12 @@
 extern int player_timeout;
 
 
+/* Initalizes the seed for all non-deterministic behaviour of the tactic
+ * functions. It is safe to call this function multipl times, it only
+ * initializes the seed on the first call. */
+void initialize_seed ();
+
+
 /* A player function `move_t (*player_func) (board_t *)` returns a chosen move
  * depending on the given board. */
 

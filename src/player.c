@@ -165,13 +165,14 @@ move_t human_player (board_t* board) {
 }
 
 
-static void ensure_seed_initialization () {
-  static bool seed_initialized = false;
-  if (!seed_initialized) {
-    int seed = (time (NULL) * getpid ());
-    srand (seed);
-    seed_initialized = true;
-  }
+void initialize_seed () {
+   static bool seed_initialized = false;
+  if (seed_initialized)
+    return;
+
+  int seed = (time (NULL) * getpid ());
+  srand (seed);
+  seed_initialized = true;
 }
 
 
@@ -185,8 +186,6 @@ move_t random_player (board_t* board) {
     size_t size = board_size (board);
     return (move_t) { size, size };
   }
-
-  ensure_seed_initialization();
 
   move_t move;
   int r = rand () % move_count;
@@ -285,8 +284,6 @@ move_t minimax_player (board_t* board) {
   if (move_count == 1)
     return board_next_move (board);
 
-  ensure_seed_initialization();
-
   time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);
 
@@ -374,8 +371,6 @@ move_t minimax_ab_player (board_t* board) {
 
   if (move_count == 1)
     return board_next_move (board);
-
-  ensure_seed_initialization();
 
   time_t end_time = time(NULL) + player_timeout;
   disc_t player = board_player (board);

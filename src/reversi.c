@@ -370,6 +370,8 @@ int main (int argc, char* argv[]) {
   if (board == NULL)
     err (EXIT_FAILURE, "out of memory");
 
+  initialize_seed ();
+
   if (contest_mode) {
     move_t move = tactics[CONTEST_TACTIC].func (board);
     printf ("%c%ld\n", (char) ('a' + move.column), move.row + 1);
