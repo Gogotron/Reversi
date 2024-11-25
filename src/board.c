@@ -595,3 +595,34 @@ int board_stable (board_t* board, const disc_t player) {
          ? stable_black_count - stable_white_count
          : stable_white_count - stable_black_count;
 }
+
+
+/* Mobility is how many moves a player has available. Fortunately, we calculate
+ * this often and have it already in board->moves for one of the players. */
+int board_mobility (board_t* board, const disc_t player) {
+  if (board == NULL || player == EMPTY_DISC)
+    return 0;
+
+  int white_mobility;
+  int black_mobility;
+
+  if (board->player == BLACK_DISC) {
+    black_mobility = board_count_player_moves (board);
+    white_mobility = bitboard_popcount (compute_moves (
+                                              board->size,
+                                              board->white,
+                                              board->black
+                                            ));
+  } else {
+    white_mobility = board_count_player_moves (board);
+    black_mobility = bitboard_popcount (compute_moves (
+                                              board->size,
+                                              board->black,
+                                              board->white
+                                            ));
+  }
+
+  return player == BLACK_DISC
+         ? black_mobility - white_mobility
+         : white_mobility - black_mobility;
+}

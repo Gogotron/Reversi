@@ -111,4 +111,10 @@ int board_frontiers (const board_t* board, const disc_t player);
  * does the given player have than their opponent. */
 int board_stable (board_t* board, const disc_t player);
 
+
+/* Calculates the advantage of the given player according to the "mobility"
+ * metric. That is, how many more available moves does the given player have
+ * than their opponent. */
+int board_mobility (board_t* board, const disc_t player);
+
 #endif /* BOARD_H */
