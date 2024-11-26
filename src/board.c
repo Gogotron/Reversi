@@ -603,28 +603,24 @@ int board_mobility (board_t* board, const disc_t player) {
   if (board == NULL || player == EMPTY_DISC)
     return 0;
 
-  int white_mobility;
-  int black_mobility;
+  size_t black_move_count;
+  size_t white_move_count;
 
   if (board->player == BLACK_DISC) {
-    black_mobility = board_count_player_moves (board);
-    white_mobility = bitboard_popcount (compute_moves (
-                                              board->size,
-                                              board->white,
-                                              board->black
-                                            ));
+    black_move_count = board_count_player_moves (board);
+    bitboard_t white_moves = compute_moves (board->size,
+                                            board->white, board->black);
+    white_move_count = bitboard_popcount (white_moves);
   } else {
-    white_mobility = board_count_player_moves (board);
-    black_mobility = bitboard_popcount (compute_moves (
-                                              board->size,
-                                              board->black,
-                                              board->white
-                                            ));
+    white_move_count = board_count_player_moves (board);
+    bitboard_t black_moves = compute_moves (board->size,
+                                            board->black, board->white);
+    black_move_count = bitboard_popcount (black_moves);
   }
 
   return player == BLACK_DISC
-         ? black_mobility - white_mobility
-         : white_mobility - black_mobility;
+         ? black_move_count - white_move_count
+         : white_move_count - black_move_count;
 }
 
 
