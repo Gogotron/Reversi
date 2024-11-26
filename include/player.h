@@ -45,4 +45,8 @@ move_t iterative_deepening_player (board_t* board);
 move_t stability_deepening_player (board_t* board);
 
 
+/* Uses a mixed heuristic based on other heuristics, and iterative deepening. */
+move_t hybrid_player (board_t* board);
+
+
 #endif /* PLAYER_H */

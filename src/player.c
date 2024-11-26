@@ -473,3 +473,26 @@ static int stability_heuristic (board_t* board, disc_t player) {
 move_t stability_deepening_player (board_t* board) {
   return general_iterative_deepening (board, stability_heuristic);
 }
+
+
+static int hybrid_heuristic (board_t* board, disc_t player) {
+  score_t score = board_score (board);
+
+  int rel_score = player == BLACK_DISC
+                ? score.black - score.white
+                : score.white - score.black;
+
+  /* If the game is over, the score is of maximum importance. */
+  if (board_player (board) == EMPTY_DISC) {
+    if (rel_score == 0)
+      return 0;
+    return rel_score > 0 ? INT_MAX : INT_MIN;
+  }
+
+  return board_stable (board, player) + board_mobility (board, player)
+         + rel_score;
+}
+
+move_t hybrid_player (board_t* board) {
+  return general_iterative_deepening (board, hybrid_heuristic);
+}
