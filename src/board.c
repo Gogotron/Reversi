@@ -122,10 +122,9 @@ static bitboard_t compute_moves (const size_t size, const bitboard_t player,
                                  const bitboard_t opponent) {
   bitboard_t empty = ~(player | opponent) & full[size];
   bitboard_t moves = 0;
-  bitboard_t candidates;
 
   for (size_t dir = 0; dir < DIRECTIONS; dir++) {
-    candidates = opponent & shifts[dir] (size, player);
+    bitboard_t candidates = opponent & shifts[dir] (size, player);
 
     while (candidates) {
       moves |= empty & shifts[dir] (size, candidates);
@@ -527,7 +526,6 @@ int board_frontiers (const board_t* board, const disc_t player) {
     return 0;
 
   bitboard_t empty = ~(board->black | board->white) & full[board->size];
-
   bitboard_t empty_neighbours = bitboard_diffusion (board->size, empty);
 
   bitboard_t black_frontiers = empty_neighbours & board->black;
