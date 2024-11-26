@@ -15,6 +15,8 @@
 #define LOWERCASE 0x20
 #define INITIAL_DEPTH 4
 #define DEFAULT_TIMEOUT 5
+#define NOISE_FACTOR 8
+#define NOISE(value) (value) * NOISE_FACTOR + rand () % NOISE_FACTOR
 
 
 int player_timeout = DEFAULT_TIMEOUT;
@@ -433,7 +435,7 @@ static int score_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return rel_score;
+  return NOISE (rel_score);
 }
 
 /* With a the heuristic we just defined, we create 3 tactic functions. */
@@ -467,7 +469,7 @@ static int stability_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return board_stable (board, player);
+  return NOISE (board_stable (board, player));
 }
 
 move_t stability_deepening_player (board_t* board) {
@@ -489,8 +491,8 @@ static int hybrid_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return board_stable (board, player) + board_mobility (board, player)
-         + rel_score;
+  return NOISE (board_stable (board, player) + board_mobility (board, player)
+         + rel_score);
 }
 
 move_t hybrid_player (board_t* board) {
