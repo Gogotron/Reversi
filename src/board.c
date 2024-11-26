@@ -77,8 +77,8 @@ static bitboard_t shift_ne (const size_t size, const bitboard_t bitboard) {
 
 /* Array of function pointers on directions */
 static bitboard_t (*shifts[DIRECTIONS]) (const size_t, const bitboard_t) =
-{ shift_north, shift_south, shift_east, shift_west,
-  shift_nw, shift_sw, shift_se, shift_ne };
+{ shift_north, shift_ne, shift_east, shift_se,
+  shift_south, shift_sw, shift_west, shift_nw };
 
 
 /* The SWAR algorithm for 64 bits, based on the implementation for 32 bits
@@ -625,4 +625,53 @@ int board_mobility (board_t* board, const disc_t player) {
   return player == BLACK_DISC
          ? black_mobility - white_mobility
          : white_mobility - black_mobility;
+}
+
+
+/* Unstable discs are those that can be flipped by the opponent. We calculate
+ * them by first calculating the moves along a given direction, and then
+ * backtracking these moves to find which discs they would flip. */
+static bitboard_t bitboard_unstable (const size_t size, const bitboard_t player,
+                                     const bitboard_t opponent) {
+  bitboard_t unstable = 0;
+  bitboard_t empty = ~(player | opponent) & full[size];
+
+  for (size_t dir = 0; dir < DIRECTIONS; dir++) {
+    bitboard_t moves = 0;
+
+    /* Compute moves along a direction. */
+    bitboard_t candidates = player & shifts[dir] (size, opponent);
+    while (candidates) {
+      moves |= empty & shifts[dir] (size, candidates);
+      candidates = player & shifts[dir] (size, candidates);
+    }
+
+    /* Backtrack moves along the diametrically opposed direction. */
+    size_t back_dir = (dir + DIRECTIONS / 2) % DIRECTIONS;
+    moves = shifts[dir] (size, moves);
+    while (moves) {
+      unstable |= moves;
+      moves = player & shifts[back_dir] (size, moves);
+    }
+  }
+
+  return unstable;
+}
+
+
+int board_unstable (board_t* board, const disc_t player) {
+  if (board == NULL || player == EMPTY_DISC)
+    return 0;
+
+  bitboard_t unstable_black = bitboard_unstable (board->size, board->black,
+                                                 board->white);
+  bitboard_t unstable_white = bitboard_unstable (board->size, board->white,
+                                                 board->black);
+
+  size_t unstable_black_count = bitboard_popcount (unstable_black);
+  size_t unstable_white_count = bitboard_popcount (unstable_white);
+
+  return player == BLACK_DISC
+         ? unstable_black_count - unstable_black_count
+         : unstable_white_count - unstable_black_count;
 }

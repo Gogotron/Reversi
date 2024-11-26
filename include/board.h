@@ -117,4 +117,10 @@ int board_stable (board_t* board, const disc_t player);
  * than their opponent. */
 int board_mobility (board_t* board, const disc_t player);
 
+
+/* Calculates the disadvantage of the given player according to the "unstable"
+ * metric. That is, how many more discs that can be immediately flipped does
+ * the given player have than their opponent. */
+int board_unstable (board_t* board, const disc_t player);
+
 #endif /* BOARD_H */
