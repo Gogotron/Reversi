@@ -562,7 +562,7 @@ static bitboard_t bitboard_stable (const size_t size,
     stable |= (shift_north (size, stable) | south_edge
                | shift_south (size, stable) | north_edge)
               & (shift_east (size, stable) | west_edge
-                 | shift_east (size, stable) | east_edge)
+                 | shift_west (size, stable) | east_edge)
               & (shift_nw (size, stable) | shift_se (size, stable) | edges)
               & (shift_ne (size, stable) | shift_sw (size, stable) | edges)
               & bitboard;
