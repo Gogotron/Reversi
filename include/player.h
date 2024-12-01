@@ -4,6 +4,9 @@
 #include <board.h>
 
 
+#define DEFAULT_TIMEOUT 5
+
+
 extern int player_timeout;
 
 

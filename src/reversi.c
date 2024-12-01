@@ -340,20 +340,29 @@ int main (int argc, char* argv[]) {
         return EXIT_SUCCESS;
 
       case 'h': /* help */
-        fputs (
+        fprintf (stdout,
           "Usage: reversi ([-s SIZE|-b[N]|-w[N]|-c|-v|-V|-h] [FILE])\n"
           "Play a reversi game with human or program players.\n"
-          "  -s, --size SIZE        board size (min=1, max=5 (default=4))\n"
-          "  -t, --timeout SECONDS  set AI timeout (default: 5)\n"
-          "  -b[N], --black-ai[=N]  set tactic of black player (default: 0)\n"
-          "  -w[N], --white-ai[=N]  set tactic of white player (default: 0)\n"
+          "  -s, --size SIZE        board size (min=%d, max=%d (default=%d))\n"
+          "  -t, --timeout SECONDS  set AI timeout (default: %d)\n"
+          "  -b[N], --black-ai[=N]  set tactic of black player (default: %d)\n"
+          "  -w[N], --white-ai[=N]  set tactic of white player (default: %d)\n"
           "  -c, --contest          enable 'contest' mode\n"
           "  -v, --verbose          verbose output\n"
           "  -V, --version          display version and exit\n"
           "  -h, --help             display this help and exit\n"
-          "\n"
-          "Tactics list: human (0), random (1), minimax (2)\n",
-          stdout);
+          "\n",
+          MIN_BOARD_SIZE / 2, MAX_BOARD_SIZE / 2, DEFAULT_BOARD_SIZE / 2,
+          DEFAULT_TIMEOUT, DEFAULT_TACTIC, DEFAULT_TACTIC);
+
+        fprintf (stdout, "Tactics list: ");
+        for (size_t i = 0; i < NUMBER_OF_TACTICS; i++) {
+          if (i != 0)
+            fprintf (stdout, ", ");
+          fprintf (stdout, "%s (%ld)", tactics[i].name, i);
+        }
+        fprintf (stdout, "\n");
+
         return EXIT_SUCCESS;
 
       default:

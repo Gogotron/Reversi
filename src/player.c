@@ -14,7 +14,6 @@
 #define DEFAULT_NAME "board.txt"
 #define LOWERCASE 0x20
 #define INITIAL_DEPTH 4
-#define DEFAULT_TIMEOUT 5
 #define NOISE_FACTOR 8
 #define NOISE(value) (value) * NOISE_FACTOR + rand () % NOISE_FACTOR
 
