@@ -31,8 +31,10 @@ tactic_t tactic_human = { "human", human_player };
 tactic_t tactic_random = { "random", random_player };
 tactic_t tactic_minimax = { "minimax", minimax_player };
 tactic_t tactic_minimax_ab = { "minimax alpha/beta", alpha_beta_player };
-tactic_t tactic_iterative_deepening = { "iterative deepening", iterative_deepening_player };
-tactic_t tactic_stability_deepening = { "deep stable", stability_deepening_player };
+tactic_t tactic_iterative_deepening = { "iterative deepening",
+                                        iterative_deepening_player };
+tactic_t tactic_stability_deepening = { "deep stable",
+                                        stability_deepening_player };
 tactic_t tactic_hybrid = { "hybrid", hybrid_player };
 
 

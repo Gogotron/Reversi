@@ -177,7 +177,7 @@ move_t human_player (board_t* board) {
 
 
 void initialize_seed () {
-   static bool seed_initialized = false;
+  static bool seed_initialized = false;
   if (seed_initialized)
     return;
 

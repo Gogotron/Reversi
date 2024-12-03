@@ -291,22 +291,14 @@ int board_print (const board_t* board, FILE* fd) {
 
   bitboard_t moves = 0;
   if (board->moves == NOT_UPDATED)
-    switch (board->player) {
-      case BLACK_DISC:
-        moves = compute_moves (board->size, board->black, board->white);
-        break;
-
-      case WHITE_DISC:
-        moves = compute_moves (board->size, board->white, board->black);
-        break;
-
-      default:
-    }
+    moves = board->player == BLACK_DISC
+            ? compute_moves (board->size, board->black, board->white)
+            : compute_moves (board->size, board->white, board->black);
   else
     moves = board->moves;
 
   int retval;
-  int chars_printed;
+  int chars_printed = 0;
 
   disc_t player = board->player;
   if (player != EMPTY_DISC) {
