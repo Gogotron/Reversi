@@ -537,7 +537,9 @@ int board_frontiers (const board_t* board, const disc_t player) {
  * direction, it must either be adjacent to a stable disc or an edge along that
  * direction. It might be faster to precompute the edge masks.
  * If we already know some stable bits we may use them to help calculate the
- * rest in fewer loop iterations. */
+ * rest in fewer loop iterations.
+ * There are some discs which in practice are stable because of full rows of
+ * mixed disc types. They are not considered here. */
 static bitboard_t bitboard_stable (const size_t size,
                                    const bitboard_t bitboard,
                                    const bitboard_t cache) {
@@ -549,15 +551,19 @@ static bitboard_t bitboard_stable (const size_t size,
 
   bitboard_t stable = cache;
   bitboard_t prev_stable;
-  do { /* until stable converges */
+  do { /* until stable converges, ie: stable == prev_stable */
     prev_stable = stable;
-    stable |= (shift_north (size, stable) | south_edge
-               | shift_south (size, stable) | north_edge)
-              & (shift_east (size, stable) | west_edge
-                 | shift_west (size, stable) | east_edge)
-              & (shift_nw (size, stable) | shift_se (size, stable) | edges)
-              & (shift_ne (size, stable) | shift_sw (size, stable) | edges)
-              & bitboard;
+
+    bitboard_t vertical = shift_north (size, stable) | south_edge
+                          | shift_south (size, stable) | north_edge;
+    bitboard_t horizontal = shift_east (size, stable) | west_edge
+                            | shift_west (size, stable) | east_edge;
+    bitboard_t diagonal_1 = shift_nw (size, stable) | shift_se (size, stable)
+                            | edges;
+    bitboard_t diagonal_2 = shift_ne (size, stable) | shift_sw (size, stable)
+                            | edges;
+
+    stable |= vertical & horizontal & diagonal_1 & diagonal_2 & bitboard;
   } while (stable != prev_stable);
 
   return stable;
