@@ -129,7 +129,7 @@ static board_t* file_parser (const char* filename) {
   disc_t player = EMPTY_DISC;
   bool comment = false;
   int ch;
-  do {
+  do { /* until we find the player character or OEF */
     ch = getc (fd);
     if (comment) {
       if (!(ch == '\n' || ch == EOF))
@@ -167,7 +167,7 @@ static board_t* file_parser (const char* filename) {
   size_t row = 0;
   size_t column = 0;
   size_t size = MAX_BOARD_SIZE;
-  do {
+  do { /* until the EOF */
     ch = getc (fd);
     if (comment) {
       if (!(ch == '\n' || ch == EOF))

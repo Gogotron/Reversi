@@ -549,7 +549,7 @@ static bitboard_t bitboard_stable (const size_t size,
 
   bitboard_t stable = cache;
   bitboard_t prev_stable;
-  do {
+  do { /* until stable converges */
     prev_stable = stable;
     stable |= (shift_north (size, stable) | south_edge
                | shift_south (size, stable) | north_edge)
