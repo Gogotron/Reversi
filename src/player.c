@@ -17,6 +17,7 @@
 #define INITIAL_DEPTH 4
 #define NOISE_FACTOR 8
 #define NOISE(value) (value) * NOISE_FACTOR + rand () % NOISE_FACTOR
+#define TIME_MARGIN 5
 
 
 int player_timeout = DEFAULT_TIMEOUT;
@@ -217,7 +218,7 @@ static int optimizer (board_t* board, const disc_t player,
                       int (*heuristic) (board_t*, disc_t)) {
   if (depth == 0
       || board_player (board) == EMPTY_DISC
-      || millisec_time () >= end_time - 1) {
+      || millisec_time () >= end_time - TIME_MARGIN) {
     if (ret_move != NULL)
       *ret_move = random_player (board);
 
@@ -268,7 +269,7 @@ static int optimizer_ab (board_t* board, const disc_t player,
                          int (*heuristic) (board_t*, disc_t)) {
   if (depth == 0
       || board_player (board) == EMPTY_DISC
-      || millisec_time () >= end_time - 1) {
+      || millisec_time () >= end_time - TIME_MARGIN) {
     if (ret_move != NULL)
       *ret_move = random_player (board);
 
@@ -410,7 +411,7 @@ static move_t general_iterative_deepening (board_t* board,
   int best_move_heu = new_best_move_heu;
 
   int depth = 1;
-  while (millisec_time () < end_time - 1) {
+  while (millisec_time () < end_time - TIME_MARGIN) {
     best_move = new_best_move;
     best_move_heu = new_best_move_heu;
     if (best_move_heu == INT_MAX)
