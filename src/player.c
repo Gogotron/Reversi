@@ -9,6 +9,7 @@
 #include <limits.h>
 #include <string.h>
 #include <time.h>
+#include <sys/time.h>
 
 
 #define DEFAULT_NAME "board.txt"
@@ -19,6 +20,14 @@
 
 
 int player_timeout = DEFAULT_TIMEOUT;
+
+
+/* Like time (NULL), but returns the time in milliseconds instead of seconds. */
+static unsigned int millisec_time () {
+  struct timeval tv;
+  gettimeofday (&tv, NULL);
+  return tv.tv_sec * 1000 + tv.tv_usec / 1000;
+}
 
 
 static void save_game (board_t* board) {
@@ -203,11 +212,12 @@ move_t random_player (board_t* board) {
  * This avoids the risk of making tweaks on one function but forgetting to make
  * them in the other.*/
 static int optimizer (board_t* board, const disc_t player,
-                      unsigned int depth, move_t* ret_move, int end_time,
+                      unsigned int depth, move_t* ret_move,
+                      const unsigned int end_time,
                       int (*heuristic) (board_t*, disc_t)) {
   if (depth == 0
       || board_player (board) == EMPTY_DISC
-      || time(NULL) >= end_time - 1) {
+      || millisec_time () >= end_time - 1) {
     if (ret_move != NULL)
       *ret_move = random_player (board);
 
@@ -254,11 +264,11 @@ static int optimizer (board_t* board, const disc_t player,
 
 static int optimizer_ab (board_t* board, const disc_t player,
                          unsigned int depth, move_t* ret_move, int alpha,
-                         int beta, int end_time,
+                         int beta, const unsigned int end_time,
                          int (*heuristic) (board_t*, disc_t)) {
   if (depth == 0
       || board_player (board) == EMPTY_DISC
-      || time(NULL) >= end_time - 1) {
+      || millisec_time () >= end_time - 1) {
     if (ret_move != NULL)
       *ret_move = random_player (board);
 
@@ -327,7 +337,7 @@ static move_t general_minimax (board_t* board, unsigned int depth,
   if (move_count == 1)
     return board_next_move (board);
 
-  time_t end_time = time(NULL) + player_timeout;
+  unsigned int end_time = millisec_time () + player_timeout * 1000;
   disc_t player = board_player (board);
 
   move_t best_move;
@@ -358,7 +368,7 @@ static move_t general_alpha_beta (board_t* board, unsigned int depth,
   if (move_count == 1)
     return board_next_move (board);
 
-  time_t end_time = time(NULL) + player_timeout;
+  unsigned int end_time = millisec_time () + player_timeout * 1000;
   disc_t player = board_player (board);
 
   move_t best_move;
@@ -391,7 +401,7 @@ static move_t general_iterative_deepening (board_t* board,
   if (move_count == 1)
     return board_next_move (board);
 
-  time_t end_time = time(NULL) + player_timeout;
+  unsigned int end_time = millisec_time () + player_timeout * 1000;
   disc_t player = board_player (board);
 
   move_t new_best_move = board_next_move (board);
@@ -400,7 +410,7 @@ static move_t general_iterative_deepening (board_t* board,
   int best_move_heu = new_best_move_heu;
 
   int depth = 1;
-  while (time (NULL) < end_time - 1) {
+  while (millisec_time () < end_time - 1) {
     best_move = new_best_move;
     best_move_heu = new_best_move_heu;
     if (best_move_heu == INT_MAX)
