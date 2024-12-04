@@ -23,10 +23,10 @@ clean:
 
 help:
 	@echo "Makefile usage :"
-	@echo "- make [all] run the target \`build'"
-	@echo "- make build build the executable file \`reversi' recursively in the directory \`src/'"
-	@echo "- make report compile the pdf file \`report.pdf' recursively in the directory \`report/'"
-	@echo "- make clean remove all files produced by compilation"
-	@echo "- make help display this help"
+	@echo "- make [all]	run the target \`build'"
+	@echo "- make build	build the executable file \`reversi' recursively in the directory \`src/'"
+	@echo "- make report	compile the pdf file \`report.pdf' recursively in the directory \`report/'"
+	@echo "- make clean	remove all files produced by compilation"
+	@echo "- make help	display this help"
 
 .PHONY: all build report check clean help

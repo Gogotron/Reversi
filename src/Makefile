@@ -22,9 +22,9 @@ clean:
 
 help:
 	@echo "Makefile usage :"
-	@echo "- make [all] run the whole build of \`reversi'"
-	@echo "- make reversi build the executable file from \`reversi.c'"
-	@echo "- make clean remove all files produced by compilation"
-	@echo "- make help display this help"
+	@echo "- make [all]	run the whole build of \`reversi'"
+	@echo "- make reversi	build the executable file from \`reversi.c'"
+	@echo "- make clean	remove all files produced by compilation"
+	@echo "- make help	display this help"
 
 .PHONY: all clean help
