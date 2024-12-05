@@ -15,8 +15,7 @@
 #define DEFAULT_NAME "board.txt"
 #define LOWERCASE 0x20
 #define INITIAL_DEPTH 4
-#define NOISE_FACTOR 8
-#define NOISE(value) (value) * NOISE_FACTOR + rand () % NOISE_FACTOR
+#define NOISE_FACTOR 16
 #define TIME_MARGIN 5
 
 
@@ -243,6 +242,13 @@ static int optimizer (board_t* board, const disc_t player,
 
     board_free (next_board);
 
+    /* Apply noise if at root of tree, checking for oveflow. */
+    if (ret_move != NULL
+        && heu < INT_MAX / NOISE_FACTOR
+        && heu > INT_MIN / NOISE_FACTOR) {
+      heu = heu * NOISE_FACTOR + rand () % NOISE_FACTOR;
+    }
+
     if (heu == optimal_move_heu)
       continue;
 
@@ -294,6 +300,13 @@ static int optimizer_ab (board_t* board, const disc_t player,
                             alpha, beta, end_time, heuristic);
 
     board_free (next_board);
+
+    /* Apply noise if at root of tree, checking for oveflow. */
+    if (ret_move != NULL
+        && heu < INT_MAX / NOISE_FACTOR
+        && heu > INT_MIN / NOISE_FACTOR) {
+      heu = heu * NOISE_FACTOR + rand () % NOISE_FACTOR;
+    }
 
     if (heu == optimal_move_heu)
       continue;
@@ -445,7 +458,7 @@ static int score_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return NOISE (rel_score);
+  return rel_score;
 }
 
 /* With a the heuristic we just defined, we create 3 tactic functions. */
@@ -479,7 +492,7 @@ static int stability_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return NOISE (board_stable (board, player));
+  return board_stable (board, player);
 }
 
 move_t stability_deepening_player (board_t* board) {
@@ -501,7 +514,7 @@ static int hybrid_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return NOISE (
+  return (
       - 32 * board_frontiers (board, player)
       + 32 * board_stable (board, player)
       + 1 * board_mobility (board, player)

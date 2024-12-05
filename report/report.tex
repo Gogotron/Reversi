@@ -23,11 +23,18 @@ This is also useful to test otherwise deterministic algorithms against each othe
 \item More granular timekeeping for more effective usage of allowed time.
 \item Heuristic work. More metrics. Hybrid heuristic of multiple metrics. Optimization of weights of metrics.
 \item Replace popcount with builtin, it's slower.
+\item Attempt to calculate stability before leaf nodes to take advantage of caching. The extra calls to the function aggravated the problem.
+\item Consider removing NOISE, and varying NOISE\_FACTOR.
+The performance boost from the noiseless version, which prunes more branches, was negligible.
+The advantage of keeping the feature therefore outweighs the theoretical benefit of strict move comparison.
+However, this testing lead to the realization that noise is only needed at the root, when it actually changes which move might be chosen.
+This actually was enough to result in a speed improvement, allowing for one further depth to be searched when testing on a typical game board.
 \end{itemize}
 
 \section{Implementation}
 \begin{itemize}
 \item GCC built-ins
+\item Check that noise doesn't overflow.
 \end{itemize}
 
 \section{Code Quality}
