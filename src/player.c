@@ -501,8 +501,12 @@ static int hybrid_heuristic (board_t* board, disc_t player) {
     return rel_score > 0 ? INT_MAX : INT_MIN;
   }
 
-  return NOISE (board_stable (board, player) + board_mobility (board, player)
-         + rel_score);
+  return NOISE (
+      - 32 * board_frontiers (board, player)
+      + 32 * board_stable (board, player)
+      + 1 * board_mobility (board, player)
+      - 20 * board_unstable (board, player)
+      );
 }
 
 move_t hybrid_player (board_t* board) {

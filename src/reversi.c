@@ -13,9 +13,9 @@
 
 
 #define DEFAULT_BOARD_SIZE 8
-#define NUMBER_OF_TACTICS 6
+#define NUMBER_OF_TACTICS 3
 #define DEFAULT_TACTIC 0
-#define CONTEST_TACTIC 3
+#define CONTEST_TACTIC 2
 
 
 /* A tactic is more than just a way to choose a move: we also associate names
@@ -29,13 +29,7 @@ typedef struct {
 
 tactic_t tactic_human = { "human", human_player };
 tactic_t tactic_random = { "random", random_player };
-tactic_t tactic_minimax = { "minimax", minimax_player };
-tactic_t tactic_minimax_ab = { "minimax alpha/beta", alpha_beta_player };
-tactic_t tactic_iterative_deepening = { "iterative deepening",
-                                        iterative_deepening_player };
-tactic_t tactic_stability_deepening = { "deep stable",
-                                        stability_deepening_player };
-tactic_t tactic_hybrid = { "hybrid", hybrid_player };
+tactic_t tactic_minimax_hybrid_heuristic = { "minimax", hybrid_player };
 
 
 static bool verbose = false;
@@ -287,8 +281,7 @@ int main (int argc, char* argv[]) {
 
   size_t board_size = DEFAULT_BOARD_SIZE;
   tactic_t tactics[NUMBER_OF_TACTICS] = {
-    tactic_human, tactic_random, tactic_minimax_ab, tactic_iterative_deepening,
-    tactic_stability_deepening, tactic_hybrid
+    tactic_human, tactic_random, tactic_minimax_hybrid_heuristic
   };
   int black_tactic = DEFAULT_TACTIC;
   int white_tactic = DEFAULT_TACTIC;
