@@ -16,94 +16,122 @@
 
 
 \section*{Introduction}
-The goal of this project was to improve upon an implementation of a reversi playing algorithm.
-This project started off from a minimax implementation which had already been improved through the common alpha-beta pruning optimization.
-The scope of the project was the improvements building upon this.
+	The goal of this project was to improve upon an implementation of a reversi playing algorithm.
+	This project started off from a minimax implementation which had already been improved through the common alpha-beta pruning optimization.
+	The scope of the project was the improvements building upon this.
 
 
 
 \section{Algorithmic Improvements}
 \subsection{Iterative Deepening}
-The biggest algorithmic decision of the project was the use of iterative deepening.
-To understand the motivation behind it, it must be understood that the time limit imposed upon the algorithm, while necessary to avoid unreasonable time expenditure, poses a great problem to the minimax algorithm:
+	The biggest algorithmic decision of the project was the use of iterative deepening.
+	To understand the motivation behind it, it must be understood that the time limit imposed upon the algorithm, while necessary to avoid unreasonable time expenditure, poses a great problem to the minimax algorithm:
 
-Minimax, through its recursive nature, is a depth first search algorithm, and works as intended when it can fully explore all its branches, at least up to a given depth.
-However, time limitations jeopardize this requirement as they stop the algorithm in its tracks, preventing it from searching the rest of the tree.
-The evaluation of the moves given by the algorithm thus becomes untrustworthy, as it is only representative of the branches that have been searched.
-This is best illustrated in the worst case scenario: if the algorithm only had time to search the branch of the first of the moves at the root of the tree before being cut off by the time limit, it can't compare the possible moves, and is then limited to choosing the only move it has evaluated.
-Therefore a minimax implementation that sets out to search too deep into the tree would be no better than a strategy playing at random.
-On the other hand, a strategy with a shallow search depth could avoid being cut by the time constraints, but in that case would not be taking advantage of all its computing time, and might thus underperform against strategies that search deeper into the tree.
-The problem then is one of optimizing the search depth to be as high as possible while avoiding being cut by time.
-The optimal depth may vary depending on many factors which we may predict to change the search depth, but one that cannot be predicted is the speed of the machine the algorithm is run on.
-While on faster machines, we may allow the algorithm to search deeper, on slower machines this would result in the search being cut prematurely.
+	Minimax, through its recursive nature, is a depth first search algorithm, and works as intended when it can fully explore all its branches, at least up to a given depth.
+	However, time limitations jeopardize this requirement as they stop the algorithm in its tracks, preventing it from searching the rest of the tree.
+	The evaluation of the moves given by the algorithm thus becomes untrustworthy, as it is only representative of the branches that have been searched.
+	This is best illustrated in the worst case scenario: if the algorithm only had time to search the branch of the first of the moves at the root of the tree before being cut off by the time limit, it can't compare the possible moves, and is then limited to choosing the only move it has evaluated.
+	Therefore a minimax implementation that sets out to search too deep into the tree would be no better than a strategy playing at random.
+	On the other hand, a strategy with a shallow search depth could avoid being cut by the time constraints, but in that case would not be taking advantage of all its computing time, and might thus underperform against strategies that search deeper into the tree.
+	The problem then is one of optimizing the search depth to be as high as possible while avoiding being cut by time.
+	The optimal depth may vary depending on many factors which we may predict to change the search depth, but one that cannot be predicted is the speed of the machine the algorithm is run on.
+	While on faster machines, we may allow the algorithm to search deeper, on slower machines this would result in the search being cut prematurely.
 
-Iterative deepening solves this issue, by not fixing any search depth, and performing minimax searches of increasingly greater depths, until its computing time runs out.
-While a classic strategy might search at a fixed depth, say 6, and return a move, disregarding the fact that it may have a significant amount of computing time left, the iterative deepening strategy would follow up with attempts to search at depths 7, 8, 9, etc. while time is still available.
+	Iterative deepening solves this issue, by not fixing any search depth, and performing minimax searches of increasingly greater depths, until its computing time runs out.
+	While a classic strategy might search at a fixed depth, say 6, and return a move, disregarding the fact that it may have a significant amount of computing time left, the iterative deepening strategy would follow up with attempts to search at depths 7, 8, 9, etc. while time is still available.
 
-There is however an apparent disadvantage: the search at depth $n$ seems quite wasteful of computing time once a search at depth $n+1$ has been completed.
-While seemingly a glaring fault, the waste is in actuality insignificant.
-This is because on average the size of a game tree grows geometrically with respect to its depth $n$, where the ratio $r$ of the series is the branching factor of the tree.
-Reasonably, we may consider that the time it takes to run minimax of depth $n$ is proportional to the size of the tree, and therefore the time it takes for iterative deepening to reach depth $n$ is simply proportional to the geometric series.
-We may then consider the following property of the geometric series
-$$\begin{array}{rc}
-&\displaystyle\sum_{i=0}^{n}r^{i} = \frac{r}{r-1}r^{n}-\frac{1}{r-1} \\
-\Rightarrow &\displaystyle\sum_{i=0}^{n}r^{i} \leqslant r^{n+1} \leqslant \sum_{i=0}^{n+1}r^{i}  
-\end{array}$$
-which tells us that if iterative deepening reaches depth $n$ but gets cut before depth $n+1$, then it had enough computing to run minimax without iterative deepening up to at most depth $n+1$.
-Therefore, on average, iterative deepening reaches no less than one less than the maximum search depth for the given computing time.
-We can thus disregard any concerns about the misleadingly wasteful appearance of this strategy.
+	There is however an apparent disadvantage: the search at depth $n$ seems quite wasteful of computing time once a search at depth $n+1$ has been completed.
+	While seemingly a glaring fault, the waste is in actuality insignificant.
+	This is because on average the size of a game tree grows geometrically with respect to its depth $n$, where the ratio $r$ of the series is the branching factor of the tree.
+	Reasonably, we may consider that the time it takes to run minimax of depth $n$ is proportional to the size of the tree, and therefore the time it takes for iterative deepening to reach depth $n$ is simply proportional to the geometric series.
+	We may then consider the following property of the geometric series
+	$$\begin{array}{rc}
+		&\displaystyle\sum_{i=0}^{n}r^{i} = \frac{r}{r-1}r^{n}-\frac{1}{r-1} \\
+		\Rightarrow &\displaystyle\sum_{i=0}^{n}r^{i} \leqslant r^{n+1} \leqslant \sum_{i=0}^{n+1}r^{i}  
+	\end{array}$$
+	which tells us that if iterative deepening reaches depth $n$ but gets cut before depth $n+1$, then it had enough computing to run minimax without iterative deepening up to at most depth $n+1$.
+	Therefore, on average, iterative deepening reaches no less than one less than the maximum search depth for the given computing time.
+	We can thus disregard any concerns about the misleadingly wasteful appearance of this strategy.
 
-Iterative deepening can also be an advantage to implement other optimizations, such as move ordering based on the heuristic evaluations of the nodes of the previous tree, in the hopes of pruning many branches.
-However, this was not implemented, due to concerns regarding the memory it would take to remember the values of the nodes, which would be of the order of megabytes.
-Another optimization which improves upon iterative deepening is principal variation search, which only partially orders the moves, prioritizing the branch that gave the best heuristic evaluation on the previous search through the tree.
-Without going into the details, memory requirements grow linearly with the depth of the tree, while still providing a substantial amount of pruning.
-This seemed like a promising additional optimization, but due to time constraints and finding that the results without it were sufficiently satisfactory, it was not implemented.
+	Iterative deepening can also be an advantage to implement other optimizations, such as move ordering based on the heuristic evaluations of the nodes of the previous tree, in the hopes of pruning many branches.
+	However, this was not implemented, due to concerns regarding the memory it would take to remember the values of the nodes, which would be of the order of megabytes.
+	Another optimization which improves upon iterative deepening is principal variation search/NegaScout, which only partially orders the moves, prioritizing the branch that gave the best heuristic evaluation on the previous search through the tree.
+	Without going into the details, memory requirements grow linearly with the depth of the tree, while still providing a substantial amount of pruning.
+	This seemed like a promising additional optimization, but due to time constraints and finding that the results without it were sufficiently satisfactory, it was not implemented.
 
 
 \subsection{Granular Timekeeping}
-The timeout mechanic was first straightforwardly implemented using \texttt{time()}.
-Its precision is in seconds, and when testing this revealed to be problematic in two ways.
-Firstly, when checking if there is computation time left to continue exploring the tree, there is a margin of time to allow all functions in the recursion to return up the tree, up until the chosen move is returned.
-Given \texttt{time}'s precision, the smallest this margin could was one second, which is unnecessarily long.
-Secondly, there when working with second precision, the time elapsed between $t_s=0.000\text{s}$ and $t_f=5.000\text{s}$ and between $t_s=0.999\text{s}$ and $t_f=5.000\text{s}$ is 4 seconds in both cases, while when working with millisecond precision the time elapsed is 5.000 seconds in the first case and only 4.001 seconds in the seconds case.
-Both of the problems are solved by working with millisecond precision instead.
-This then allows the algorithm to properly and accurately measure the computing time it has left.
-Before this change, the actual runtime of the program was 3.5s for a timeout parameter of 5s, but after the runtime was within 3 milliseconds of the timeout parameter.
+	The timeout mechanic was first straightforwardly implemented using \texttt{time()}.
+	Its precision is in seconds, and when testing this revealed to be problematic in two ways.
+	Firstly, when checking if there is computation time left to continue exploring the tree, there is a margin of time to allow all functions in the recursion to return up the tree, up until the chosen move is returned.
+	Given \texttt{time}'s precision, the smallest this margin could was one second, which is unnecessarily long.
+	Secondly, there when working with second precision, the time elapsed between $t_s=0.000\text{s}$ and $t_f=5.000\text{s}$ and between $t_s=0.999\text{s}$ and $t_f=5.000\text{s}$ is 4 seconds in both cases, while when working with millisecond precision the time elapsed is 5.000 seconds in the first case and only 4.001 seconds in the seconds case.
+	Both of the problems are solved by working with millisecond precision instead.
+	This then allows the algorithm to properly and accurately measure the computing time it has left.
+	Before this change, the actual runtime of the program was 3.5s for a timeout parameter of 5s, but after the runtime was within 3 milliseconds of the timeout parameter.
 
 
 \subsection{Heuristic}
-The effectiveness of the minimax algorithm depends on the heuristic evaluated at the leaves of the tree.
-A great deal of time was making improvements on multiple possible heuristics in the hope of finding one which yields sufficiently satisfactory results.
-In general, heuristics use a metric on the board state with respect to some player, and calculate the relative difference between the evaluation of the metric with respect to the computing player and the evaluation of the metric with respect to the opponent.
-Alternatively, a heuristic could evaluate the metric only with respect to the computing player.
-This latter approach completely disregards any advantage the opponent might have, making it short sighted, and it was therefore not chosen.
-In what follows, to avoid tiring the reader, we will not specify that we refer to the relative metric, e.g. "score metric" will refer to the relative score metric.
+	The effectiveness of the minimax algorithm depends on the heuristic evaluated at the leaves of the tree.
+	A great deal of time was making improvements on multiple possible heuristics in the hope of finding one which yields sufficiently satisfactory results.
+	In general, heuristics use a metric on the board state with respect to some player, and calculate the relative difference between the evaluation of the metric with respect to the computing player and the evaluation of the metric with respect to the opponent.
+	Alternatively, a heuristic could evaluate the metric only with respect to the computing player.
+	This latter approach completely disregards any advantage the opponent might have, making it short sighted, and it was therefore not chosen.
+	In what follows, to avoid tiring the reader, we will not specify that we refer to the relative metric, e.g. "score metric" will refer to the relative score metric.
 
-The initial heuristic used and tested was the basic and naive score metric.
-In the ideal but practically unattainable case of an exhaustive tree search, this approach accurately differentiates between win, lose, and draw leaves, as they are the positive, negative, and zero evaluations of this heuristic.
-In practice, of course, the tree can't be searched until all final game states have been found.
-What ends up happening is that final game states are often evaluated against non-final game states.
-It may then well be the case that the score heuristic evaluates at 1 for a move that assures a win with score 32-31, but also evaluates at 5 for a move the results at best in a 25-20 non-final game state, and therefore the algorithm chooses the move that gives a 5 point advantage over the move that ensures a win with a lesser point advantage.
-However, a win is a win, whether it be by a 100 point difference or just a 1 point difference, and the move granting a 5 point advantage might never result in a win.
-An adequate heuristic must therefore prioritize wins and, symmetrically, must also avoid loses.
-To do so, any heuristic must assign an evaluation to winning states higher than any evaluation of a non-winning state (losing, drawing, or non-final states), and symmetrically must assign to losing states an evaluation that is lower than any non-losing state.
+	The initial heuristic used and tested was the basic and naive score metric.
+	In the ideal but practically unattainable case of an exhaustive tree search, this approach accurately differentiates between win, lose, and draw leaves, as they are the positive, negative, and zero evaluations of this heuristic.
+	In practice, of course, the tree can't be searched until all final game states have been found.
+	What ends up happening is that final game states are often evaluated against non-final game states.
+	It may then well be the case that the score heuristic evaluates at 1 for a move that assures a win with score 32-31, but also evaluates at 5 for a move the results at best in a 25-20 non-final game state, and therefore the algorithm chooses the move that gives a 5 point advantage over the move that ensures a win with a lesser point advantage.
+	However, a win is a win, whether it be by a 100 point difference or just a 1 point difference, and the move granting a 5 point advantage might never result in a win.
+	An adequate heuristic must therefore prioritize wins and, symmetrically, must also avoid loses.
+	To do so, any heuristic must assign an evaluation to winning states higher than any evaluation of a non-winning state (losing, drawing, or non-final states), and, symmetrically, must assign to losing states an evaluation that is lower than any non-losing state.
+	This alone already provides great results: 83\% win rate against random strategy when depth is fixed at 4, and 98\% when depth is unbounded as in iterative deepening.
 
-\begin{itemize}
-\item Prioritize winning over having a bigger score.
-\item Heuristic work. More metrics. Hybrid heuristic of multiple metrics. Optimization of weights of metrics.
-\end{itemize}
+	The next step was to implement various other metrics to construct and test new heuristics, all the while keeping the previously described improvement.
+	\begin{itemize}
+		\item Frontiers, which counts the number of discs of a given player than neighbour an empty space.
+		These discs are discs which may help the opponent capture the player's discs.
+		This metric thus measures a disadvantage, and must therefore be negated when constructing a heuristic.
+		\item Stability, which counts how many discs of a player's color are stable, i.e. that cannot be flipped at any future point in the game.
+		These discs are valuable, as we can be sure they will be counted toward the final score, thus setting a lower bound on the score of a player.
+		For example, in the extreme case where on an $n\times n$ board a player has over $\frac{n\times n}{2}$ stable discs, that player is sure to win.
+		\item Mobility, which is just the number of moves a player has available at a given game state.
+		It is unclear whether this metric is an advantage or a disadvantage.
+		On the one hand, having no moves leaves a player at the whims of its opponent.
+		On the other, some theorize that it is beneficial to have less available moves, since the tree to search is smaller.
+		\item Instability, which counts the unstable discs of a player's color, where being unstable means that they can be captured by the opponent on its next turn.
+		These discs are a clear disadvantage, since their presence puts the player in a defensive position.
+	\end{itemize}
+
+	The heuristic built on the stability metric was in fact promising, beating the score heuristic almost every game, and the random strategy every game.
+	Examining the few losing games revealed however a great flaw.
+	During the early game, when no discs are yet stable, the heuristic always assigns an evaluation of 0 to the game state, and thus plays at random.
+	To beat it, it therefore suffices to attain an advantageous position during the early game while the stability heuristic is blind to its opponents efforts.
+	Similar trivial blind spots could be found for the other metrics, which could be exploited by an opponent.
+
+	The solution was to construct a heuristic not based on a single metric, but on multiple metrics.
+	The final heuristic is a linear combination of these metrics, and the choice of coefficients was optimized through statistical methods as described in the Code Quality and Performance section.
 
 
 \subsection{Non-Determinism}
-\begin{itemize}
-\item Insert non-determinism to curb targeted tactics based on predictability.
-This is also useful to test otherwise deterministic algorithms against each other.
-\item Consider removing NOISE, and varying NOISE\_FACTOR.
-The performance boost from the noiseless version, which prunes more branches, was negligible.
-The advantage of keeping the feature therefore outweighs the theoretical benefit of strict move comparison.
-However, this testing lead to the realization that noise is only needed at the root, when it actually changes which move might be chosen.
-This actually was enough to result in a speed improvement, allowing for one further depth to be searched when testing on a typical game board.
-\end{itemize}
+	The minimax algorithm is deterministic.
+	This poses two problems.
+	Firstly, strategies are predictable, which is a vulnerability since unless the strategy is playing perfectly, a targeted counter strategy could be constructed.
+	Secondly, pitting two deterministic algorithms against each other, they will only play one unique game.
+	This makes evaluating how much better one is than the other impossible, as there is not enough data.
+
+	To solve this, non-deterministic behaviour must be introduced, all the while not hindering the quality of the move choices.
+	The idea is that if multiple branches of the tree are of the same value, we may choose any of these branches without diminishing the completive performance of the algorithm.
+	To do so, noise was introduced into the branch evaluations, no greater than the granularity of the heuristic.
+	This assigns a random order to moves with the same branch evaluation, without reordering moves of different branch evaluation.
+	%In more general terms, this is simply randomly choosing a total order on the moves, compatible with the partial order induced by the heuristic, where compatibility means the identity from the total order to the partial order is order preserving.
+	It would be a mistake to apply this concept at the heuristic evaluation level, since reordering branches deep in the tree is inconsequential when it comes to non-determinism closer to the root, and would even be a detriment to the pruning of otherwise equally valued branches.
+	It is enough to apply the noise at the first depth, and given the special values of alpha and beta at this depth, there is no loss of pruning.
+
+
+\newpage
 
 
 \subsection{Fruitless Attempts}
@@ -115,7 +143,7 @@ This actually was enough to result in a speed improvement, allowing for one furt
 
 \subsection{Quick Choice}
 \begin{itemize}
-\item If only one move is possible, chose it immediately without calculating its value.
+\item If only one move is possible, choose it immediately without calculating its value.
 \item Iterative deepening, and we stop iterating if we have a sure move after a certain depth.
 \end{itemize}
 
@@ -125,7 +153,7 @@ This actually was enough to result in a speed improvement, allowing for one furt
 
 \begin{itemize}
 \item Prioritize winning over having a bigger score.
-\item If only one move is possible, chose it immediately without calculating its value.
+\item If only one move is possible, choose it immediately without calculating its value.
 \item Iterative deepening, and we stop iterating if we have a sure move after a certain depth.
 \item Insert non-determinism to curb targeted tactics based on predictability.
 This is also useful to test otherwise deterministic algorithms against each other.
@@ -151,7 +179,7 @@ This actually was enough to result in a speed improvement, allowing for one furt
 
 
 
-\section{Code Quality}
+\section{Code Quality and Performance}
 \begin{itemize}
 \item Testing script.
 \item \texttt{gprof}
