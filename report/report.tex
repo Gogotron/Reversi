@@ -46,7 +46,7 @@ This is because on average the size of a game tree grows geometrically with resp
 Reasonably, we may consider that the time it takes to run minimax of depth $n$ is proportional to the size of the tree, and therefore the time it takes for iterative deepening to reach depth $n$ is simply proportional to the geometric series.
 We may then consider the following property of the geometric series
 $$\begin{array}{rc}
-&\displaystyle\sum_{i=0}^{n}r^{i} = \frac{r}{r-1}r^{n}-\frac{1}{r-1}& \\
+&\displaystyle\sum_{i=0}^{n}r^{i} = \frac{r}{r-1}r^{n}-\frac{1}{r-1} \\
 \Rightarrow &\displaystyle\sum_{i=0}^{n}r^{i} \leqslant r^{n+1} \leqslant \sum_{i=0}^{n+1}r^{i}  
 \end{array}$$
 which tells us that if iterative deepening reaches depth $n$ but gets cut before depth $n+1$, then it had enough computing to run minimax without iterative deepening up to at most depth $n+1$.
