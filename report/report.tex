@@ -134,17 +134,16 @@
 \newpage
 
 
-\subsection{Fruitless Attempts}
-\begin{itemize}
-\item Replace popcount with builtin, it's slower.
-\item Attempt to calculate stability before leaf nodes to take advantage of caching. The extra calls to the function aggravated the problem.
-\end{itemize}
-
-
 \subsection{Quick Choice}
 \begin{itemize}
 \item If only one move is possible, choose it immediately without calculating its value.
 \item Iterative deepening, and we stop iterating if we have a sure move after a certain depth.
+\end{itemize}
+
+
+\begin{itemize}
+\item Replace popcount with builtin, it's slower.
+\item Attempt to calculate stability before leaf nodes to take advantage of caching. The extra calls to the function aggravated the problem.
 \end{itemize}
 
 
