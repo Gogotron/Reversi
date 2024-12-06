@@ -175,16 +175,20 @@ This actually was enough to result in a speed improvement, allowing for one furt
 \item GCC built-ins
 \item Check that noise doesn't overflow.
 \item Avoid code duplication with general optimizers and heuristic independent algorithms.
+\item Noise implements n+uniform with fixed point arithmetic to avoid the risk of floating point bugs.
+\item Prioritize wins thanks to INT\_MIN and INT\_MAX
+\item Implementation of metrics
+\item granular timekeeping with gettimeofday
 \end{itemize}
 
 
 
 \section{Code Quality and Performance}
 \begin{itemize}
-\item Testing script.
-\item \texttt{gprof}
-\item \texttt{time}
-\item Internal contest, against fleury et florian too
+\item Testing script -> timeout, valgrind, io,
+\item \texttt{gprof} -> certain functions are slow, but no improvement on their algorithm nor its implementation was found
+\item \texttt{time} -> very good time usage
+\item Internal contest, against fleury et florian too, with table of results
 \end{itemize}
 
 
