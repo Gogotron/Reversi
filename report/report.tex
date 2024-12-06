@@ -131,10 +131,16 @@
 	It is enough to apply the noise at the first depth, and given the special values of alpha and beta at this depth, there is no loss of pruning.
 
 
+\subsection{Quick Choice}
+A few improvements were made which are not substantial enough to merit their own section, but must be included for completeness sake.
+\begin{itemize}
+\item The function which computes the most significant bit of a bitboard in 31 bit operations was replaced by a GCC built-in. This resulted in a 3\% increase in speed.
+\end{itemize}
+
+
 \newpage
 
 
-\subsection{Quick Choice}
 \begin{itemize}
 \item If only one move is possible, choose it immediately without calculating its value.
 \item Iterative deepening, and we stop iterating if we have a sure move after a certain depth.
