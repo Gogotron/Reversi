@@ -72,6 +72,22 @@ Before this change, the actual runtime of the program was 3.5s for a timeout par
 
 
 \subsection{Heuristic}
+The effectiveness of the minimax algorithm depends on the heuristic evaluated at the leaves of the tree.
+A great deal of time was making improvements on multiple possible heuristics in the hope of finding one which yields sufficiently satisfactory results.
+In general, heuristics use a metric on the board state with respect to some player, and calculate the relative difference between the evaluation of the metric with respect to the computing player and the evaluation of the metric with respect to the opponent.
+Alternatively, a heuristic could evaluate the metric only with respect to the computing player.
+This latter approach completely disregards any advantage the opponent might have, making it short sighted, and it was therefore not chosen.
+In what follows, to avoid tiring the reader, we will not specify that we refer to the relative metric, e.g. "score metric" will refer to the relative score metric.
+
+The initial heuristic used and tested was the basic and naive score metric.
+In the ideal but practically unattainable case of an exhaustive tree search, this approach accurately differentiates between win, lose, and draw leaves, as they are the positive, negative, and zero evaluations of this heuristic.
+In practice, of course, the tree can't be searched until all final game states have been found.
+What ends up happening is that final game states are often evaluated against non-final game states.
+It may then well be the case that the score heuristic evaluates at 1 for a move that assures a win with score 32-31, but also evaluates at 5 for a move the results at best in a 25-20 non-final game state, and therefore the algorithm chooses the move that gives a 5 point advantage over the move that ensures a win with a lesser point advantage.
+However, a win is a win, whether it be by a 100 point difference or just a 1 point difference, and the move granting a 5 point advantage might never result in a win.
+An adequate heuristic must therefore prioritize wins and, symmetrically, must also avoid loses.
+To do so, any heuristic must assign an evaluation to winning states higher than any evaluation of a non-winning state (losing, drawing, or non-final states), and symmetrically must assign to losing states an evaluation that is lower than any non-losing state.
+
 \begin{itemize}
 \item Prioritize winning over having a bigger score.
 \item Heuristic work. More metrics. Hybrid heuristic of multiple metrics. Optimization of weights of metrics.
@@ -130,6 +146,7 @@ This actually was enough to result in a speed improvement, allowing for one furt
 \begin{itemize}
 \item GCC built-ins
 \item Check that noise doesn't overflow.
+\item Avoid code duplication with general optimizers and heuristic independent algorithms.
 \end{itemize}
 
 
