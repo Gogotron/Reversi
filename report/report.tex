@@ -131,10 +131,35 @@
 	It is enough to apply the noise at the first depth, and given the special values of alpha and beta at this depth, there is no loss of pruning.
 
 
+%\subsection{Fruitless Attempts}
+%\begin{itemize}
+%\item Replace popcount with builtin, it's slower.
+%\item Attempt to calculate stability before leaf nodes to take advantage of caching. The extra calls to the function aggravated the problem.
+%\end{itemize}
+
+
+
+\newpage
+
+
+
+\section{Implementation}
+\subsection{Code factoring}
+	To facilitate development, code re-usability, and avoid code duplication, the code was greatly factored.
+	The maximizing and minimizing functions in the minimax algorithm were made one single optimizer function. 
+	This was done for standard minimax and for the alpha-beta version.
+	This has the benefit that iterative deepening can also use this optimizer, and so the iterative deepening function consists only of boilerplate and a while loop calling the optimizer, highlighting the essentials in the algorithm.
+	Another code factorization is the abstraction of the heuristic from the minimax (standard and alpha-beta) and iterative deepening algorithms, passed to the algorithm as another parameter.
+	This allows us to easily define multiple player functions based on the same algorithm, but on different heuristics.
+	For example, the iterative deepening algorithm can be tested with the score, the stability, and the hybrid heuristics, without having to rewrite it.
+	Generally, this is beneficial in so far as that when changes, additions, and improvements are implemented into the code, they only need to be implemented in one place, reducing the opportunities for errors to arise.
+
+
 \subsection{Quick Fixes}
 	A few improvements were made which are not substantial enough to merit their own section, but must be included for completeness sake.
 	\begin{itemize}
-		\item The function which computes the most significant bit of a bit-board in 31 bit operations was replaced by a GCC built-in. This resulted in a 3\% increase in speed.
+		\item The function which computes the most significant bit of a bit-board in 31 bit operations was replaced by a GCC built-in, which translates to a single instruction.
+		This resulted in a 3\% increase in speed.
 		\item If at the root of the tree only one move is possible, then the algorithm chooses it immediately.
 		This does not affect competitive performance for better or worse, but it makes using the program sometimes faster to use.
 		\item Similarly, when doing iterative deepening, if an assured win is found, the move is chosen without iterating further.
@@ -144,47 +169,21 @@
 	\end{itemize}
 
 
-\newpage
-
-
-\begin{itemize}
-\item Replace popcount with builtin, it's slower.
-\item Attempt to calculate stability before leaf nodes to take advantage of caching. The extra calls to the function aggravated the problem.
-\end{itemize}
-
 
 \newpage
-
-
 \begin{itemize}
-\item Prioritize winning over having a bigger score.
-\item If only one move is possible, choose it immediately without calculating its value.
-\item Iterative deepening, and we stop iterating if we have a sure move after a certain depth.
-\item Insert non-determinism to curb targeted tactics based on predictability.
-This is also useful to test otherwise deterministic algorithms against each other.
-\item More granular timekeeping for more effective usage of allowed time.
-\item Heuristic work. More metrics. Hybrid heuristic of multiple metrics. Optimization of weights of metrics.
-\item Replace popcount with builtin, it's slower.
-\item Attempt to calculate stability before leaf nodes to take advantage of caching. The extra calls to the function aggravated the problem.
-\item Consider removing NOISE, and varying NOISE\_FACTOR.
-The performance boost from the noiseless version, which prunes more branches, was negligible.
-The advantage of keeping the feature therefore outweighs the theoretical benefit of strict move comparison.
-However, this testing lead to the realization that noise is only needed at the root, when it actually changes which move might be chosen.
-This actually was enough to result in a speed improvement, allowing for one further depth to be searched when testing on a typical game board.
-\end{itemize}
-
-
-
-\section{Implementation}
-\begin{itemize}
-\item GCC built-ins
-\item Check that noise doesn't overflow.
 \item Avoid code duplication with general optimizers and heuristic independent algorithms.
-\item Noise implements n+uniform with fixed point arithmetic to avoid the risk of floating point bugs.
-\item Prioritize wins thanks to INT\_MIN and INT\_MAX
 \item Implementation of metrics
+\item Check that noise doesn't overflow.
+Noise implements n+uniform with fixed point arithmetic to avoid the risk of floating point bugs.
+\item GCC built-ins
+Prioritize wins thanks to INT\_MIN and INT\_MAX
 \item granular timekeeping with gettimeofday
 \end{itemize}
+
+
+
+\newpage
 
 
 
