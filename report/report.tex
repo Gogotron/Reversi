@@ -139,10 +139,6 @@
 
 
 
-\newpage
-
-
-
 \section{Implementation}
 \subsection{Code factoring}
 	To facilitate development, code re-usability, and avoid code duplication, the code was greatly factored.
@@ -158,27 +154,34 @@
 
 
 \subsection{Metrics}
-All of the relative metrics described in section 1 are implemented with two functions each and, though there are some exceptions, they mostly follow the following structure:
-The first function operates on bit-boards, and computes which discs on a bit-board fit the metric's criteria with respect to a given player.
-The second function operates on boards, and calls the first function once for each player, counts how many discs fit the criteria per player to compute the metric with respect to both players, and returns the relative difference depending on who is the given computing player and who is the opponent.
+	All of the relative metrics described in section 1 are implemented with two functions each and, though there are some exceptions, they mostly follow the following structure:
+	The first function operates on bit-boards, and computes which discs on a bit-board fit the metric's criteria with respect to a given player.
+	The second function operates on boards, and calls the first function once for each player, counts how many discs fit the criteria per player to compute the metric with respect to both players, and returns the relative difference depending on who is the given computing player and who is the opponent.
 
-Frontiers \\
-The frontiers metric for a given player is calculated by diffusing the bit-board of empty discs, and intersecting it with the discs of that player.
-This of course calculates which discs neighbour an empty disc.
-There is no need to calculate the diffusion once per player, so instead of having \texttt{board\_frontiers} call \texttt{bitboard\_frontiers} twice as described in the model above, it is enough for it to call \texttt{bitboard\_diffusion} once.
+	The frontiers metric for a given player is calculated by diffusing the bit-board of empty discs, and intersecting it with the discs of that player.
+	This of course calculates which discs neighbour an empty disc.
+	There is no need to calculate the diffusion once per player, so instead of having \texttt{board\_frontiers} call \texttt{bitboard\_frontiers} twice as described in the model above, it is enough for it to call \texttt{bitboard\_diffusion} once.
 
-Stability
-The stability of a disc requires that it be stable in 4 directions: vertical, horizontal, and both diagonals.
-A disc is stable in a certain direction if an opponent's disc cannot jump along that direction to flip it.
-This is the case when the opponent's disc would land outside of the board.
-A disc is therefore stable in a direction if it is adjacent to the outside of the board in that direction.
-A disc is also stable in that direction if it is adjacent to a stable disc in that direction, as by a finite induction it is plain to see that there is a line of discs of the same player reaching the edge of the board that prevent the opponent from jumping over.
-Therefore if a disc is in every direction adjacent to a stable disc or a board boundary in every direction, it is also stable.
-With this understanding of stability, the stable discs are calculated by iterating, diffusing stable discs according to the criteria just described.
+	The stability of a disc requires that it be stable in 4 directions: vertical, horizontal, and both diagonals.
+	A disc is stable in a certain direction if an opponent's disc cannot jump along that direction to flip it.
+	This is the case when the opponent's disc would land outside of the board.
+	A disc is therefore stable in a direction if it is adjacent to the outside of the board in that direction.
+	A disc is also stable in that direction if it is adjacent to a stable disc in that direction, as by a finite induction it is plain to see that there is a line of discs of the same player reaching the edge of the board that prevent the opponent from jumping over.
+	Therefore if a disc is in every direction adjacent to a stable disc or a board boundary in every direction, it is also stable.
+	With this understanding of stability, the stable discs are calculated by iterating, diffusing stable discs according to the criteria just described.
+	Additionally, the nature of stability is that stable discs in one game state are also stable in the following game states.
+	This iteration of diffusion can then start from the already known stable discs from previous game states, if this information is kept from board turn to turn.
+	To do so, the bit-board of stable discs is kept cached in the bit-board structure.
+	Unfortunately within the context of of contest mode this can't be taken advantage of because all memory is lost between program calls.
 
-Mobility
+	Mobility was the most straightforward to implement, as functions to compute and count available moves had already been implemented.
+	The only point of interest was not recalculating the move bit-board for the current player, as that is already kept in the board structure.
 
-Instability
+	Calculating instability, i.e. the moves that can be flipped, requires knowing the moves that can be performed along each direction, so that they may be simulated simultaneously to find all the pieces they flip.
+	The algorithm to find unstable discs was thus highly inspired from the algorithm behind \texttt{compute\_moves}.
+	For every direction, a search starts from the player's discs along that direction over the opponents discs until empty discs are found.
+	Once they're found, the algorithm backtracks from them to find the discs that were flipped.
+	The preexisting \texttt{compute\_moves} function could not be used directly, as there would be no way of differentiating along which directions each move flips discs.
 
 
 \subsection{Quick Fixes}
