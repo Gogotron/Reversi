@@ -296,17 +296,22 @@ static int optimizer_ab (board_t* board, const disc_t player,
       break;
     board_play (next_board, move);
 
-    int heu = optimizer_ab (next_board, player, depth, NULL,
-                            alpha, beta, end_time, heuristic);
+    int heu;
+    if (ret_move != NULL) {
+      /* Alpha and beta need to be rescaled deeper in the tree. */
+      heu = optimizer_ab (next_board, player, depth, NULL,
+                          alpha/NOISE_FACTOR, beta/NOISE_FACTOR, end_time, heuristic);
+      /* Apply noise if at root of tree, checking for oveflow. */
+      if (heu < INT_MAX / NOISE_FACTOR && heu > INT_MIN / NOISE_FACTOR)
+        heu = heu * NOISE_FACTOR + rand () % NOISE_FACTOR;
+    } else {
+      heu = optimizer_ab (next_board, player, depth, NULL,
+                          alpha, beta, end_time, heuristic);
+    }
+
 
     board_free (next_board);
 
-    /* Apply noise if at root of tree, checking for oveflow. */
-    if (ret_move != NULL
-        && heu < INT_MAX / NOISE_FACTOR
-        && heu > INT_MIN / NOISE_FACTOR) {
-      heu = heu * NOISE_FACTOR + rand () % NOISE_FACTOR;
-    }
 
     if (heu == optimal_move_heu)
       continue;
