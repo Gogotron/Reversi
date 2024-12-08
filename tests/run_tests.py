@@ -56,15 +56,15 @@ argument_parser_tests = [
     Test(executable, stdin='Q\n\n', args=['-v', 'board.txt'], using_files={'board.txt'}),
     Test(executable, stdin='Q\n\n', args=['--verbose', 'board.txt'], using_files={'board.txt'}),
     Test(executable, stdin='Q\n\n', args=['-c']),
-    Test(executable, stdin='Q\n\n', args=['--contest']),
+    Test(executable, stdin='Q\n\n', args=['--contest'], timeout=6),
     Test(executable, stdin='Q\n\n', args=['-c', 'missing.txt'], expected_result=START_ERROR),
-    Test(executable, stdin='Q\n\n', args=['--contest', 'missing.txt'], expected_result=START_ERROR),
+    Test(executable, stdin='Q\n\n', args=['--contest', 'missing.txt'], expected_result=START_ERROR, timeout=6),
     Test(executable, stdin='Q\n\n', args=['-c', '/etc/shadow'], expected_result=START_ERROR),
-    Test(executable, stdin='Q\n\n', args=['--contest', '/etc/shadow'], expected_result=START_ERROR),
+    Test(executable, stdin='Q\n\n', args=['--contest', '/etc/shadow'], expected_result=START_ERROR, timeout=6),
     Test(executable, stdin='Q\n\n', args=['-c', 'board.txt'], using_files={'board.txt'}),
-    Test(executable, stdin='Q\n\n', args=['--contest', 'board.txt'], using_files={'board.txt'}),
+    Test(executable, stdin='Q\n\n', args=['--contest', 'board.txt'], using_files={'board.txt'}, timeout=6),
     Test(executable, stdin='Q\n\n', args=['-c', '-v', 'board.txt'], using_files={'board.txt'}),
-    Test(executable, stdin='Q\n\n', args=['--contest', '--verbose', 'board.txt'], using_files={'board.txt'}),
+    Test(executable, stdin='Q\n\n', args=['--contest', '--verbose', 'board.txt'], using_files={'board.txt'}, timeout=6),
     ]
 
 board_parser_tests = [
@@ -201,7 +201,7 @@ case_tests = [
 valgrind_tests = [
         Test('valgrind', executable_is_absolute=True,
              args=args.split(' '), using_files=files,
-             expected_result=Result(EXIT_SUCCESS, True, True), timeout=10)
+             expected_result=Result(EXIT_SUCCESS, True, True), timeout=60)
         for args, files in [
             ('./reversi -h', {'reversi'}),
             ('./reversi --help', {'reversi'}),
@@ -209,7 +209,14 @@ valgrind_tests = [
             ('./reversi --version', {'reversi'}),
             ('./reversi board_parser/board-with_comments.pass', {'reversi', 'board_parser/board-with_comments.pass'}),
             ('./board_tests', {'board_tests'}),
+            ('./reversi -c', {'reversi'}),
+            ('./reversi -c board_parser/board-with_comments.pass', {'reversi', 'board_parser/board-with_comments.pass'}),
             ]
+    ]
+
+timeout_tests = [
+        Test(executable, args=['-c', '-t', time], expected_result=EXIT_SUCCESS, timeout=time+1)
+        for time in range(10)
     ]
 
 
