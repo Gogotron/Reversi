@@ -18,6 +18,10 @@
 #define NOISE_FACTOR 8
 #define NOISE(value) ((value) * NOISE_FACTOR + rand () % NOISE_FACTOR)
 #define TIME_MARGIN 5
+#define FRONTIERS_COEF -24
+#define STABLE_COEF     32
+#define MOBILITY_COEF    1
+#define UNSTABLE_COEF  -16
 
 
 int player_timeout = DEFAULT_TIMEOUT;
@@ -503,10 +507,10 @@ static int hybrid_heuristic (board_t* board, disc_t player) {
   }
 
   return NOISE (
-      - 32 * board_frontiers (board, player)
-      + 32 * board_stable (board, player)
-      + 1 * board_mobility (board, player)
-      - 20 * board_unstable (board, player)
+      + FRONTIERS_COEF * board_frontiers (board, player)
+      + STABLE_COEF    * board_stable (board, player)
+      + MOBILITY_COEF  * board_mobility (board, player)
+      + UNSTABLE_COEF  * board_unstable (board, player)
       );
 }
 
