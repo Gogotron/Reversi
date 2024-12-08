@@ -55,15 +55,15 @@ argument_parser_tests = [
     Test(executable, stdin='Q\n\n', args=['board.txt'], using_files={'board.txt'}),
     Test(executable, stdin='Q\n\n', args=['-v', 'board.txt'], using_files={'board.txt'}),
     Test(executable, stdin='Q\n\n', args=['--verbose', 'board.txt'], using_files={'board.txt'}),
-    Test(executable, stdin='Q\n\n', args=['-c']),
+    Test(executable, stdin='Q\n\n', args=['-c'], timeout=6),
     Test(executable, stdin='Q\n\n', args=['--contest'], timeout=6),
-    Test(executable, stdin='Q\n\n', args=['-c', 'missing.txt'], expected_result=START_ERROR),
+    Test(executable, stdin='Q\n\n', args=['-c', 'missing.txt'], expected_result=START_ERROR, timeout=6),
     Test(executable, stdin='Q\n\n', args=['--contest', 'missing.txt'], expected_result=START_ERROR, timeout=6),
-    Test(executable, stdin='Q\n\n', args=['-c', '/etc/shadow'], expected_result=START_ERROR),
+    Test(executable, stdin='Q\n\n', args=['-c', '/etc/shadow'], expected_result=START_ERROR, timeout=6),
     Test(executable, stdin='Q\n\n', args=['--contest', '/etc/shadow'], expected_result=START_ERROR, timeout=6),
-    Test(executable, stdin='Q\n\n', args=['-c', 'board.txt'], using_files={'board.txt'}),
+    Test(executable, stdin='Q\n\n', args=['-c', 'board.txt'], using_files={'board.txt'}, timeout=6),
     Test(executable, stdin='Q\n\n', args=['--contest', 'board.txt'], using_files={'board.txt'}, timeout=6),
-    Test(executable, stdin='Q\n\n', args=['-c', '-v', 'board.txt'], using_files={'board.txt'}),
+    Test(executable, stdin='Q\n\n', args=['-c', '-v', 'board.txt'], using_files={'board.txt'}, timeout=6),
     Test(executable, stdin='Q\n\n', args=['--contest', '--verbose', 'board.txt'], using_files={'board.txt'}, timeout=6),
     ]
 
@@ -215,8 +215,8 @@ valgrind_tests = [
     ]
 
 timeout_tests = [
-        Test(executable, args=['-c', '-t', time], expected_result=EXIT_SUCCESS, timeout=time+1)
-        for time in range(10)
+        Test(executable, args=['-c', '-t', str(time)], timeout=time+1)
+        for time in range(2, 10)
     ]
 
 
@@ -228,6 +228,7 @@ tests = sum([
     eof_tests,
     valgrind_tests,
     case_tests,
+    timeout_tests,
     ], start=[])
 
 
