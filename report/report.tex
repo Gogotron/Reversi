@@ -5,6 +5,8 @@
 \usepackage{enumitem}
 \usepackage{amssymb}
 \usepackage{amsmath}
+\usepackage{csvsimple}
+\usepackage{geometry}
 
 
 \title{Report}
@@ -199,51 +201,61 @@
 
 
 
-%\begin{itemize}
-%\item Check that noise doesn't overflow.
-%Noise implements n+uniform with fixed point arithmetic to avoid the risk of floating point bugs.
-%\item Prioritize wins thanks to INT\_MIN and INT\_MAX
-%\item granular timekeeping with gettimeofday
-%\end{itemize}
-
-
-
 \section{Code Quality and Performance}
 \subsection{Testing Script}
-To ensure the code functions as expected, it is of use to run a series of tests.
-To automate testing a script was written, inspired by that of Prof. Fleury.
-In it a generic \texttt{Test} object is defined, and which can then be instantiated with many parameters such as \texttt{stdin}, the exit status, whether \texttt{stdout} or \texttt{stderr} should be written to, a timeout, or even specific file creation and contents.
+	To ensure the code functions as expected, it is of use to run a series of tests.
+	To automate testing a script was written, inspired by that of Prof. Fleury.
+	In it a generic \texttt{Test} object is defined, and which can then be instantiated with many parameters such as \texttt{stdin}, the exit status, whether \texttt{stdout} or \texttt{stderr} should be written to, a timeout, or even specific file creation and contents.
 
-With this script, it was possible to test the option and argument parser, the board file parser, many IO tests including bad input, case sensitive input, extra or missing input, and especially end-of-file in \texttt{stdin}.
-On top of that, valgrind testing is done to check for memory leaks and corruption.
-Finally, a series of tests is run on contest mode to ensure the \texttt{timeout} parameter is respected.
+	With this script, it was possible to test the option and argument parser, the board file parser, many IO tests including bad input, case sensitive input, extra or missing input, and especially end-of-file in \texttt{stdin}.
+	On top of that, valgrind testing is done to check for memory leaks and corruption.
+	Finally, a series of tests is run on contest mode to ensure the \texttt{timeout} parameter is respected.
 
 
 \subsection{Timing Contest Mode}
-While the testing script was useful to ensure contest mode did not use more time than allowed, it does not check that all the allotted time is used.
-As described in section 1.2, it is preferable for the algorithm to keep computing further into the tree if it has time to do so.
-The \texttt{time} command was thus used to time contest mode.
-It was found that program would run for a duration within 50ms of the allotted time.
-It both adhered to the demands set by the \texttt{timeout} parameter, and made full effective use of its time.
+	While the testing script was useful to ensure contest mode did not use more time than allowed, it does not check that all the allotted time is used.
+	As described in section 1.2, it is preferable for the algorithm to keep computing further into the tree if it has time to do so.
+	The \texttt{time} command was thus used to time contest mode.
+	It was found that program would run for a duration within 50ms of the allotted time.
+	It both adhered to the demands set by the \texttt{timeout} parameter, and made full effective use of its time.
 
 
 \subsection{Profiling}
-To guide optimization attempts, the code was profiled using \texttt{gprof}.
-This was done on contest mode both with early, middle, and late stage game states.
-The results were clear, the most costly functions were \texttt{compute\_moves}, \texttt{bitboard\_stable}, and \texttt{bitboar\_unstable}, and to a lesser extent \texttt{board\_play}, \texttt{board\_next\_move}, and \texttt{bitboard\_popcount}.
-This information was unfortunately of little value, as no improvements in the algorithm were found for any of these functions.
-The only potential optimization was to use the GCC built-in for 64-bit popcount, but this was found to be slightly slower.
+	To guide optimization attempts, the code was profiled using \texttt{gprof}.
+	This was done on contest mode both with early, middle, and late stage game states.
+	The results were clear, the most costly functions were \texttt{compute\_moves}, \texttt{bitboard\_stable}, and \texttt{bitboar\_unstable}, and to a lesser extent \texttt{board\_play}, \texttt{board\_next\_move}, and \texttt{bitboard\_popcount}.
+	This information was unfortunately of little value, as no improvements in the algorithm were found for any of these functions.
+	The only potential optimization was to use the GCC built-in for 64-bit popcount, but this was found to be slightly slower.
 
 
 \subsection{Performant Heuristic}
-To optimize the hybrid heuristic's linear combination parameters, a statistical method used, in which the best performing parameters in a king-of-the-hill style contest were used to generate new parameters of potentially better hybrid heuristics.
-First, many random parameter combinations were compiled.
-These binaries then faced off in contest mode against \texttt{rand}, \texttt{score}, and \texttt{stable}, the random strategy, iterative deepening with a score heuristic, and iterative deepening with a stability heuristic respectively.
-Then new binaries were compiled, whose hybrid heuristic parameters were variations of the best performing ones.
-These new binaries then had to fare well in contest against the previously mentioned \texttt{rand}, \texttt{score}, and \texttt{stable}, but also against the best performing binaries of the previous round.
-This processes was repeated until the results stagnated.
-In addition binaries \texttt{f0}, \texttt{f1}, \texttt{f2}, and \texttt{f3} made by Prof. Fleury, and \texttt{florian} made by a fellow student were used to get a broader picture of the performance of different parameter choices.
-One thing is clear, the relationship between strategies is not transitive: while a strategy $S_1$ might fare badly against $S_2$ which in turn fares badly against $S_3$, $S_1$ may however fare well against $S_3$.
+	To optimize the hybrid heuristic's linear combination parameters, a statistical method used, in which the best performing parameters in a king-of-the-hill style contest were used to generate new parameters of potentially better hybrid heuristics.
+	First, many random parameter combinations were compiled.
+	These binaries then faced off in contest mode against \texttt{rand}, \texttt{score}, and \texttt{stable}, the random strategy, iterative deepening with a score heuristic, and iterative deepening with a stability heuristic respectively.
+	Then new binaries were compiled, whose hybrid heuristic parameters were variations of the best performing ones.
+	These new binaries then had to fare well in contest against the previously mentioned \texttt{rand}, \texttt{score}, and \texttt{stable}, but also against the best performing binaries of the previous round.
+	This processes was repeated until the results stagnated.
+	In addition binaries \texttt{f0}, \texttt{f1}, \texttt{f2}, and \texttt{f3} made by Prof. Fleury, and \texttt{florian} made by a fellow student were used to get a broader picture of the performance of different parameter choices.
+
+	To do this, a series of shell scripts were used to run 100 games between two binaries, and retrieve the number of wins.
+	The results can be found in the appendix.
+	Empty cells in the table are those for which it was deemed unnecessary to run tests.
+	Cells with a dash (-) are those for which the player and the opponent are the same, and it therefore does not make sense to waste computing power calculating which is better.
+	One thing is clear, the relationship between strategies is not transitive: while a strategy $S_1$ might fare badly against $S_2$ which in turn fares badly against $S_3$, $S_1$ may however fare well against $S_3$.
+	In the end, the hybrid heuristic \texttt{h34} was chosen as a good balance of performance against different strategies, and as one of the only two that don't fare too poorly against the \texttt{florian} binary.
+
+
+
+\newgeometry{top=2.5cm, left=2.2cm, right=2.2cm}
+\pagestyle{empty}
+
+
+\section*{Appendix}
+\begin{center}
+\csvautotabular[separator=tab]{results.tsv}
+\\ \ \\
+\emph{Figure 1:} Games won by one binary against another
+\end{center}
 
 
 \end{document}
