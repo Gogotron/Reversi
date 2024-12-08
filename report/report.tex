@@ -127,8 +127,8 @@
 	To do so, noise was introduced into the branch evaluations, no greater than the granularity of the heuristic.
 	This assigns a random order to moves with the same branch evaluation, without reordering moves of different branch evaluation.
 	%In more general terms, this is simply randomly choosing a total order on the moves, compatible with the partial order induced by the heuristic, where compatibility means the identity from the total order to the partial order is order preserving.
-	It would be a mistake to apply this concept at the heuristic evaluation level, since reordering branches deep in the tree is inconsequential when it comes to non-determinism closer to the root, and would even be a detriment to the pruning of otherwise equally valued branches.
-	It is enough to apply the noise at the first depth, and given the special values of alpha and beta at this depth, there is no loss of pruning.
+	%It would be a mistake to apply this concept at the heuristic evaluation level, since reordering branches deep in the tree is inconsequential when it comes to non-determinism closer to the root, and would even be a detriment to the pruning of otherwise equally valued branches.
+	%It is enough to apply the noise at the first depth, and given the special values of alpha and beta at this depth, there is no loss of pruning.
 
 
 %\subsection{Fruitless Attempts}
