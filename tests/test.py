@@ -41,10 +41,7 @@ class Result:
     file_contents: dict = field(default_factory=dict)
 
     def from_process(proc, modified_files, file_contents):
-        if proc.returncode in known_statuses:
-            returned_status = ExitStatus.from_int(proc.returncode)
-        else:
-            returned_status = known_statuses[proc.returncode]
+        returned_status = ExitStatus.from_int(proc.returncode)
 
         return Result(
             exit_status=returned_status,
