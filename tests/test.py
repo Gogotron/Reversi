@@ -23,6 +23,9 @@ class ExitStatus:
     def __repr__(self):
         return self.name
 
+    def __eq__(self, other):
+        return (self.code == 0) == (other.code == 0)
+
 
 EXIT_SUCCESS = ExitStatus('EXIT_SUCCESS', 0)
 EXIT_FAILURE = ExitStatus('EXIT_FAILURE', 1)
